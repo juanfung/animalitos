@@ -1,0 +1,141 @@
+// Content for the first 10 animals, taken from first-10-animals.md.
+// Each animal has five lines the app plays. Any line can be recorded in the
+// parent screen; until it is, the phone's Spanish voice reads the text.
+//
+// emoji and color are placeholders until the real art is picked.
+// "parts" (optional, for later): hotspots on real art, as {x, y, r} in
+// percent of the picture. With no parts, any tap on the animal counts.
+
+const ANIMALS = [
+  {
+    id: "perro", name: "el perro", emoji: "🐶", color: "#f4c27a",
+    variant: "chucho",
+    lines: {
+      name: "¡Es un perro!",
+      sound: "El perro hace guau, guau.",
+      fact: "El perro mueve la cola cuando está contento.",
+      ask: "¿Dónde está la cola del perro?",
+      mission: "Camina en cuatro patas como un perro y dile a tu hermano: ¡guau, guau!",
+    },
+  },
+  {
+    id: "gato", name: "el gato", emoji: "🐱", color: "#f7a8a0",
+    lines: {
+      name: "¡Es un gato!",
+      sound: "El gato hace miau.",
+      fact: "El gato usa sus bigotes para sentir lo que tiene cerca.",
+      ask: "¿Dónde están los bigotes?",
+      mission: "Haz como gato: estírate y di miau.",
+    },
+  },
+  {
+    id: "ardilla", name: "la ardilla", emoji: "🐿️", color: "#d9b38c",
+    lines: {
+      name: "¡Es una ardilla!",
+      sound: "La ardilla esconde nueces.",
+      fact: "La ardilla usa la cola como sombrilla.",
+      ask: "¿Dónde está la cola peluda?",
+      mission: "¿Cuántas ardillas vemos hoy? ¡Cuéntenlas en español!",
+    },
+  },
+  {
+    id: "rana", name: "la rana", emoji: "🐸", color: "#a8dc8c",
+    lines: {
+      name: "¡Es una rana!",
+      sound: "La rana hace croac.",
+      fact: "Primero, la rana es un renacuajo que nada.",
+      ask: "¿Dónde están las patas?",
+      mission: "Salta como rana tres veces y di croac.",
+    },
+  },
+  {
+    id: "buho", name: "el búho", emoji: "🦉", color: "#b9a6d9",
+    variant: "tecolote",
+    lines: {
+      name: "¡Es un búho!",
+      sound: "El búho hace uh, uh.",
+      fact: "El búho puede girar la cabeza muy, muy lejos.",
+      ask: "¿Dónde están los ojos grandes?",
+      mission: "Antes de dormir, di: buenas noches, búho.",
+    },
+  },
+  {
+    id: "leon", name: "el león", emoji: "🦁", color: "#f6d06b",
+    lines: {
+      name: "¡Es un león!",
+      sound: "El león ruge: ¡grrr!",
+      fact: "El rugido del león se oye desde muy lejos.",
+      ask: "¿Dónde está la melena?",
+      mission: "Ruge como león para que papá se asuste.",
+    },
+  },
+  {
+    id: "elefante", name: "el elefante", emoji: "🐘", color: "#b8c7d6",
+    lines: {
+      name: "¡Es un elefante!",
+      sound: "El elefante tiene una trompa larga.",
+      fact: "El elefante toma agua con la trompa y se la echa a la boca.",
+      ask: "¿Dónde está la trompa?",
+      mission: "Haz una trompa con tu brazo y pídele agua a mamá en español.",
+    },
+  },
+  {
+    id: "mono", name: "el mono", emoji: "🐒", color: "#e0b48a",
+    lines: {
+      name: "¡Es un mono!",
+      sound: "El mono hace u, u, a, a.",
+      fact: "Los monos trepan los árboles.",
+      ask: "¿Dónde está la cola?",
+      mission: "Pregúntale a tu hermano: ¿quieres jugar a los monos?",
+    },
+  },
+  {
+    id: "quetzal", name: "el quetzal", emoji: "🦜", color: "#8fd6b4",
+    lines: {
+      name: "¡Es un quetzal!",
+      sound: "El quetzal vive en Guatemala, en el bosque.",
+      fact: "El quetzal macho tiene una cola verde larguísima.",
+      ask: "¿Dónde está la cola larga?",
+      mission: "Cuando comamos aguacate, di: ¡como el quetzal!",
+    },
+  },
+  {
+    id: "oso", name: "el oso", emoji: "🐻", color: "#c9a27e",
+    lines: {
+      name: "¡Es un oso!",
+      sound: "El oso gruñe: ¡grrr!",
+      fact: "En invierno, el oso duerme en su cueva.",
+      ask: "¿Dónde están las garras?",
+      mission: "Hazte una cueva con cobijas y duerme como oso. ¡Buenas noches, oso!",
+    },
+  },
+];
+
+// Short lines the app says between steps. These can be recorded too.
+const GENERAL = {
+  id: "general", name: "Frases de la app",
+  lines: {
+    great: "¡Muy bien!",
+    sticker: "¡Ganaste una estampa!",
+    unlock: "¡Hay un animal nuevo!",
+    missionIntro: "Una misión para ti:",
+    turn: "Te toca a ti.",
+  },
+};
+
+const LINE_LABELS = {
+  name: "Nombre",
+  sound: "Sonido",
+  fact: "Dato",
+  ask: "Pregunta",
+  mission: "Misión fuera",
+  great: "Felicitación",
+  sticker: "Estampa",
+  unlock: "Animal nuevo",
+  missionIntro: "Antes de la misión",
+  turn: "Turno",
+};
+
+// Start with this many animals open; every N new stickers opens the next one.
+const START_UNLOCKED = 2;
+const STICKERS_PER_UNLOCK = 2;

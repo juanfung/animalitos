@@ -1,0 +1,677 @@
+// Animalitos: a Spanish-practice prototype for two brothers.
+// Plain JavaScript, no build step. Progress lives in localStorage,
+// recordings in IndexedDB, both on this device only.
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
+const byId = Object.fromEntries(ANIMALS.map((a) => [a.id, a]));
+const KID_AVATARS = ["", "🦖", "🚀", "🦈", "⚽", "🐉", "🚒", "🌟", "🐙"];
+
+// ---------- Saved state ----------
+
+const memoryStore = {};
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? { ...fallback, ...JSON.parse(raw) } : { ...fallback };
+  } catch (e) {
+    return memoryStore[key] ? { ...memoryStore[key] } : { ...fallback };
+  }
+}
+function saveJSON(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch (e) { memoryStore[key] = value; }
+}
+
+let progress = loadJSON("progress", { stickers: {}, stars: [], log: [], turn: 0, seen: [] });
+let settings = loadJSON("settings", { showWords: false, kids: ["", ""], names: ["", ""], voiceURI: "", rate: 0.9 });
+const saveProgress = () => saveJSON("progress", progress);
+const saveSettings = () => saveJSON("settings", settings);
+
+const totalStickers = () => Object.values(progress.stickers).reduce((a, b) => a + b, 0);
+const unlockedCount = () =>
+  Math.min(ANIMALS.length, START_UNLOCKED + Math.floor(totalStickers() / STICKERS_PER_UNLOCK));
+const isUnlocked = (id) => ANIMALS.findIndex((a) => a.id === id) < unlockedCount();
+const kidsOn = () => settings.kids[0] && settings.kids[1];
+
+function logEvent(event, animal) {
+  const kid = kidsOn() ? settings.names[progress.turn] || settings.kids[progress.turn] : "";
+  progress.log.push({ t: new Date().toISOString(), event, animal: animal || "", kid });
+  if (progress.log.length > 5000) progress.log.splice(0, progress.log.length - 5000);
+}
+
+// ---------- Recordings (IndexedDB) ----------
+
+const clips = (() => {
+  let dbp = null;
+  const open = () => {
+    if (dbp) return dbp;
+    dbp = new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) return reject(new Error("no indexedDB"));
+      const req = indexedDB.open("animalitos", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("clips");
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return dbp;
+  };
+  const tx = async (mode, fn) => {
+    const db = await open();
+    return new Promise((resolve, reject) => {
+      const t = db.transaction("clips", mode);
+      const store = t.objectStore("clips");
+      const req = fn(store);
+      t.oncomplete = () => resolve(req && req.result);
+      t.onerror = () => reject(t.error);
+    });
+  };
+  let keyCache = null;
+  return {
+    get: (k) => tx("readonly", (s) => s.get(k)).catch(() => null),
+    put: async (k, blob) => { await tx("readwrite", (s) => s.put(blob, k)); keyCache && keyCache.add(k); },
+    del: async (k) => { await tx("readwrite", (s) => s.delete(k)); keyCache && keyCache.delete(k); },
+    keys: async () => {
+      if (!keyCache) {
+        try { keyCache = new Set(await tx("readonly", (s) => s.getAllKeys())); }
+        catch (e) { keyCache = new Set(); }
+      }
+      return keyCache;
+    },
+  };
+})();
+
+const clipKey = (groupId, lineKey) => `${groupId}:${lineKey}`;
+
+// ---------- Speaking: your clip if recorded, else the phone's Spanish voice ----------
+
+const speaker = (() => {
+  let audio = null;
+  let finish = null;
+  let token = 0;
+
+  function spanishVoices() {
+    if (!("speechSynthesis" in window)) return [];
+    return speechSynthesis.getVoices().filter((v) => /^es([-_]|$)/i.test(v.lang));
+  }
+  function pickVoice() {
+    const vs = spanishVoices();
+    if (settings.voiceURI) {
+      const v = vs.find((x) => x.voiceURI === settings.voiceURI);
+      if (v) return v;
+    }
+    for (const pref of ["es-US", "es-MX", "es-419", "es-GT", "es-ES"]) {
+      const v = vs.find((x) => x.lang.replace("_", "-").toLowerCase() === pref.toLowerCase());
+      if (v) return v;
+    }
+    return vs[0] || null;
+  }
+
+  function stop() {
+    token++;
+    if (audio) { audio.pause(); audio = null; }
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    if (finish) { const f = finish; finish = null; f(); }
+  }
+
+  function tts(text) {
+    return new Promise((resolve) => {
+      if (!("speechSynthesis" in window)) return setTimeout(resolve, 600);
+      const u = new SpeechSynthesisUtterance(text);
+      const v = pickVoice();
+      if (v) u.voice = v;
+      u.lang = v ? v.lang : "es-US";
+      u.rate = Number(settings.rate) || 0.9;
+      let done = false;
+      const end = () => { if (!done) { done = true; clearTimeout(guard); finish = null; resolve(); } };
+      // Some Android voices never fire "end", so give up after a while.
+      const guard = setTimeout(end, 2500 + text.length * 110);
+      u.onend = end; u.onerror = end;
+      finish = end;
+      speechSynthesis.speak(u);
+    });
+  }
+
+  function playBlob(blob) {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(blob);
+      const a = new Audio(url);
+      audio = a;
+      let done = false;
+      const end = () => { if (!done) { done = true; URL.revokeObjectURL(url); finish = null; resolve(); } };
+      a.onended = end; a.onerror = end;
+      finish = () => { a.pause(); end(); };
+      a.play().catch(end);
+    });
+  }
+
+  // say(group, lineKey, text): one line. Resolves when it has finished.
+  async function say(groupId, lineKey, text) {
+    const my = token;
+    const blob = await clips.get(clipKey(groupId, lineKey));
+    if (my !== token) return false;
+    if (blob) await playBlob(blob); else await tts(text);
+    return my === token;
+  }
+
+  // sayAll([[group, key, text], ...]): stops early if something else starts.
+  async function sayAll(list) {
+    stop();
+    const my = token;
+    for (const [g, k, t] of list) {
+      if (my !== token) return false;
+      await say(g, k, t);
+      if (my !== token) return false;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    return my === token;
+  }
+
+  return { say, sayAll, stop, spanishVoices, pickVoice, playBlob };
+})();
+
+if ("speechSynthesis" in window) {
+  speechSynthesis.onvoiceschanged = () => { if ($("parent").classList.contains("active")) fillVoiceList(); };
+}
+
+// ---------- Screens ----------
+
+function show(id) {
+  speaker.stop();
+  document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
+  document.body.classList.toggle("show-words", !!settings.showWords);
+  if (id === "home") renderHome();
+  if (id === "book") renderBook();
+}
+
+function renderUnlockProgress(container) {
+  container.innerHTML = "";
+  if (unlockedCount() >= ANIMALS.length) { container.textContent = "🏆"; return; }
+  const have = totalStickers() % STICKERS_PER_UNLOCK;
+  for (let i = 0; i < STICKERS_PER_UNLOCK; i++) container.append(el("span", "", i < have ? "⭐" : "☆"));
+  container.append(el("span", "", "→ 🎁"));
+}
+
+function renderTurnBadge() {
+  const b = $("turn-badge");
+  if (!kidsOn()) { b.classList.add("hidden"); return; }
+  b.classList.remove("hidden");
+  b.innerHTML = "";
+  b.append(settings.kids[progress.turn]);
+  const nm = settings.names[progress.turn];
+  if (nm) b.append(el("span", "nm words-inline", nm));
+}
+
+function renderHome() {
+  renderUnlockProgress($("unlock-progress"));
+  renderTurnBadge();
+  const grid = $("grid");
+  grid.innerHTML = "";
+  ANIMALS.forEach((a) => {
+    const open = isUnlocked(a.id);
+    const c = el("button", "card" + (open ? "" : " locked"), open ? a.emoji : "🔒");
+    c.style.background = a.color;
+    c.setAttribute("aria-label", open ? a.name : "bloqueado");
+    if (open) {
+      const n = progress.stickers[a.id] || 0;
+      if (n) c.append(el("span", "count", "⭐".repeat(Math.min(n, 3))));
+      else if (!progress.seen.includes(a.id)) c.append(el("span", "new", "✨"));
+      c.onclick = () => startRound(a);
+    } else {
+      c.onclick = () => { c.classList.remove("wiggle"); void c.offsetWidth; c.classList.add("wiggle"); };
+    }
+    grid.append(c);
+  });
+}
+
+function renderBook() {
+  $("book-total").textContent = `⭐ ${totalStickers()}`;
+  const g = $("book-grid");
+  g.innerHTML = "";
+  ANIMALS.forEach((a) => {
+    const n = progress.stickers[a.id] || 0;
+    const open = isUnlocked(a.id);
+    const s = el("div", "slot " + (n ? "got" : open ? "empty" : "locked"), n ? a.emoji : open ? "" : "🔒");
+    if (n) {
+      s.style.background = a.color;
+      if (n > 1) s.append(el("span", "n", "×" + n));
+    }
+    const stars = progress.stars.filter((x) => x.animal === a.id).length;
+    if (stars) s.append(el("span", "st", "🌟".repeat(Math.min(stars, 5))));
+    if (n) s.onclick = () => speaker.sayAll([[a.id, "name", a.lines.name]]);
+    g.append(s);
+  });
+}
+
+// ---------- One round: meet, fact, find, sticker, mission ----------
+
+const STEPS = ["meet", "fact", "ask", "sticker", "mission"];
+let round = null;
+
+function startRound(a) {
+  if (!progress.seen.includes(a.id)) { progress.seen.push(a.id); saveProgress(); }
+  round = { a, step: 0, unlockedNew: false };
+  show("round");
+  const btn = $("animal");
+  btn.textContent = a.emoji;
+  btn.style.background = a.color;
+  logEvent("round_start", a.id);
+  saveProgress();
+  runStep();
+}
+
+function setDots() {
+  const d = $("steps");
+  d.innerHTML = "";
+  STEPS.forEach((_, i) => d.append(el("span", i <= round.step ? "on" : "")));
+}
+
+function anim(cls) {
+  const b = $("animal");
+  b.classList.remove("wiggle", "pop");
+  void b.offsetWidth;
+  if (cls) b.classList.add(cls);
+}
+
+function burst(emojis) {
+  const box = $("burst");
+  for (let i = 0; i < 14; i++) {
+    const p = el("i", "", emojis[i % emojis.length]);
+    const ang = (Math.PI * 2 * i) / 14;
+    p.style.setProperty("--dx", Math.cos(ang) * 160 + "px");
+    p.style.setProperty("--dy", Math.sin(ang) * 160 + "px");
+    box.append(p);
+    setTimeout(() => p.remove(), 1100);
+  }
+}
+
+function nextVisible(on) { $("btn-next").classList.toggle("hidden", !on); }
+
+function stepLines() {
+  const { a, step, unlockedNew } = round;
+  const L = a.lines, G = GENERAL.lines;
+  switch (STEPS[step]) {
+    case "meet": return [[a.id, "name", L.name], [a.id, "sound", L.sound]];
+    case "fact": return [[a.id, "fact", L.fact]];
+    case "ask": {
+      const list = [];
+      if (kidsOn()) list.push(["general", "turn", G.turn]);
+      list.push([a.id, "ask", L.ask]);
+      return list;
+    }
+    case "sticker": {
+      const list = [["general", "sticker", G.sticker]];
+      if (unlockedNew) list.push(["general", "unlock", G.unlock]);
+      return list;
+    }
+    case "mission": return [["general", "missionIntro", G.missionIntro], [a.id, "mission", L.mission]];
+  }
+  return [];
+}
+
+async function runStep() {
+  const { a } = round;
+  const name = STEPS[round.step];
+  setDots();
+  nextVisible(false);
+  const btn = $("animal");
+  btn.classList.remove("ask", "sticker");
+  btn.textContent = a.emoji;
+  $("step-icon").textContent = { meet: "", fact: "💡", ask: kidsOn() ? settings.kids[progress.turn] + " ❓" : "❓", sticker: "", mission: "🏃" }[name];
+  const lines = stepLines();
+  $("words").textContent = lines.map((l) => l[2]).join(" ");
+
+  if (name === "meet") anim("pop");
+  if (name === "ask") btn.classList.add("ask");
+  if (name === "sticker") {
+    btn.classList.add("sticker");
+    anim("pop");
+    burst(["⭐", "✨", a.emoji]);
+    if (navigator.vibrate) navigator.vibrate(40);
+  }
+  const finished = await speaker.sayAll(lines);
+  if (!finished || !round) return;
+  if (name !== "ask") nextVisible(true);
+}
+
+async function onAnimalTap() {
+  if (!round) return;
+  const name = STEPS[round.step];
+  if (name === "ask") {
+    $("animal").classList.remove("ask");
+    anim("wiggle");
+    burst(["✨", "💚", "⭐"]);
+    if (navigator.vibrate) navigator.vibrate(30);
+    const ok = await speaker.sayAll([["general", "great", GENERAL.lines.great]]);
+    if (ok && round) giveSticker();
+  } else if (name === "meet") {
+    anim("wiggle");
+    speaker.sayAll([[round.a.id, "sound", round.a.lines.sound]]);
+  } else {
+    anim("wiggle");
+  }
+}
+
+function giveSticker() {
+  const before = unlockedCount();
+  const id = round.a.id;
+  progress.stickers[id] = (progress.stickers[id] || 0) + 1;
+  round.unlockedNew = unlockedCount() > before;
+  logEvent("sticker", id);
+  saveProgress();
+  round.step = STEPS.indexOf("sticker");
+  runStep();
+}
+
+function onNext() {
+  if (!round) return;
+  const name = STEPS[round.step];
+  if (name === "mission") {
+    logEvent("round_done", round.a.id);
+    if (kidsOn()) progress.turn = 1 - progress.turn;
+    saveProgress();
+    round = null;
+    show("home");
+    return;
+  }
+  round.step++;
+  runStep();
+}
+
+// ---------- Parent gate: press and hold the gear ----------
+
+function holdToOpen(btn, ms, onOpen) {
+  let start = 0, raf = 0;
+  const ring = btn.querySelector(".gear-ring");
+  const tick = () => {
+    const p = Math.min(1, (performance.now() - start) / ms);
+    ring.style.setProperty("--p", p * 100 + "%");
+    if (p >= 1) { cancel(); onOpen(); return; }
+    raf = requestAnimationFrame(tick);
+  };
+  const begin = (e) => { e.preventDefault(); start = performance.now(); raf = requestAnimationFrame(tick); };
+  const cancel = () => { cancelAnimationFrame(raf); ring.style.setProperty("--p", "0%"); };
+  btn.addEventListener("pointerdown", begin);
+  ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => btn.addEventListener(ev, cancel));
+  btn.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+
+// ---------- Parent: recording ----------
+
+let recGroup = ANIMALS[0].id;
+let recorder = null;
+
+function groups() { return [...ANIMALS, GENERAL]; }
+
+async function renderRec() {
+  const keys = await clips.keys();
+  const total = groups().reduce((n, g) => n + Object.keys(g.lines).length, 0);
+  const mine = groups().reduce((n, g) => n + Object.keys(g.lines).filter((k) => keys.has(clipKey(g.id, k))).length, 0);
+  $("rec-count").textContent = `Grabadas: ${mine} de ${total}`;
+
+  const chips = $("rec-chips");
+  chips.innerHTML = "";
+  groups().forEach((g) => {
+    const c = el("button", "chip" + (g.id === recGroup ? " active" : ""), (g.emoji ? g.emoji + " " : "") + g.name);
+    const n = Object.keys(g.lines).filter((k) => keys.has(clipKey(g.id, k))).length;
+    const all = Object.keys(g.lines).length;
+    c.append(el("span", "ok", n === all ? "✓" : `${n}/${all}`));
+    c.onclick = () => { recGroup = g.id; renderRec(); };
+    chips.append(c);
+  });
+
+  const g = groups().find((x) => x.id === recGroup);
+  const list = $("rec-list");
+  list.innerHTML = "";
+  Object.entries(g.lines).forEach(([k, text]) => {
+    const key = clipKey(g.id, k);
+    const has = keys.has(key);
+    const item = el("div", "rec-item");
+    item.append(el("div", "lbl", LINE_LABELS[k] || k));
+    item.append(el("div", "txt", text));
+    if (k === "name" && g.variant) item.append(el("div", "tip", `Puedes agregar: “¡Un ${g.variant}!”`));
+    const row = el("div", "row gap");
+    const recBtn = el("button", "text-btn rec-btn", has ? "● Grabar otra vez" : "● Grabar");
+    recBtn.onclick = () => toggleRecord(key, recBtn);
+    const play = el("button", "text-btn", "▶ Escuchar");
+    play.onclick = () => { speaker.stop(); speaker.say(g.id, k, text); };
+    row.append(recBtn, play);
+    if (has) {
+      const del = el("button", "text-btn danger", "Borrar");
+      del.onclick = async () => { await clips.del(key); renderRec(); };
+      row.append(del);
+    }
+    row.append(el("span", "state" + (has ? " mine" : ""), has ? "Tu voz" : "Voz de la compu"));
+    item.append(row);
+    list.append(item);
+  });
+}
+
+function pickMime() {
+  if (!window.MediaRecorder) return "";
+  for (const t of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"]) {
+    if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) return t;
+  }
+  return "";
+}
+
+async function toggleRecord(key, btn) {
+  if (recorder) {
+    if (recorder.key === key) { recorder.mr.stop(); return; }
+    recorder.mr.stop();
+  }
+  if (!navigator.mediaDevices || !window.MediaRecorder) {
+    alert("Este navegador no puede grabar. Abre la app con https (o en localhost) en Chrome.");
+    return;
+  }
+  speaker.stop();
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  } catch (e) {
+    alert("No pude usar el micrófono. Revisa el permiso del micrófono para esta página.");
+    return;
+  }
+  const mime = pickMime();
+  const mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+  const chunks = [];
+  mr.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const autoStop = setTimeout(() => mr.state === "recording" && mr.stop(), 20000);
+  mr.onstop = async () => {
+    clearTimeout(autoStop);
+    stream.getTracks().forEach((t) => t.stop());
+    recorder = null;
+    if (chunks.length) {
+      const blob = new Blob(chunks, { type: mr.mimeType || mime || "audio/webm" });
+      await clips.put(key, blob);
+      await renderRec();
+      speaker.playBlob(blob);
+    } else {
+      renderRec();
+    }
+  };
+  recorder = { key, mr };
+  mr.start();
+  btn.textContent = "■ Parar";
+  btn.classList.add("recording");
+}
+
+// ---------- Parent: backup and restore recordings ----------
+
+const blobToB64 = (blob) => new Promise((res) => {
+  const r = new FileReader();
+  r.onload = () => res(String(r.result).split(",")[1]);
+  r.readAsDataURL(blob);
+});
+
+function download(name, data, type) {
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const a = el("a");
+  a.href = url; a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+async function exportClips() {
+  const keys = [...(await clips.keys())];
+  if (!keys.length) { alert("Todavía no hay grabaciones."); return; }
+  const out = { app: "animalitos", version: 1, made: new Date().toISOString(), clips: {} };
+  for (const k of keys) {
+    const b = await clips.get(k);
+    if (b) out.clips[k] = { type: b.type, data: await blobToB64(b) };
+  }
+  download(`animalitos-grabaciones-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(out), "application/json");
+}
+
+async function importClips(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.app !== "animalitos" || !data.clips) throw new Error("bad file");
+    const valid = new Set(groups().flatMap((g) => Object.keys(g.lines).map((k) => clipKey(g.id, k))));
+    let n = 0;
+    for (const [k, v] of Object.entries(data.clips)) {
+      if (!valid.has(k) || typeof v.data !== "string") continue;
+      const bytes = Uint8Array.from(atob(v.data), (c) => c.charCodeAt(0));
+      await clips.put(k, new Blob([bytes], { type: String(v.type || "audio/webm") }));
+      n++;
+    }
+    alert(`Listo: ${n} grabaciones cargadas.`);
+    renderRec();
+  } catch (e) {
+    alert("Ese archivo no es una copia de Animalitos.");
+  }
+}
+
+// ---------- Parent: stars for off-screen missions ----------
+
+function renderStars() {
+  const list = $("star-list");
+  list.innerHTML = "";
+  ANIMALS.filter((a) => isUnlocked(a.id)).forEach((a) => {
+    const row = el("div", "star-row");
+    row.append(el("span", "em", a.emoji), el("span", "tx", a.lines.mission));
+    const n = progress.stars.filter((x) => x.animal === a.id).length;
+    row.append(el("span", "ct", n ? `🌟 ${n}` : ""));
+    const b = el("button", "text-btn", "+ ⭐");
+    b.onclick = () => {
+      progress.stars.push({ t: new Date().toISOString(), animal: a.id });
+      logEvent("star", a.id);
+      saveProgress();
+      renderStars();
+    };
+    row.append(b);
+    list.append(row);
+  });
+  const last = progress.stars[progress.stars.length - 1];
+  if (last) {
+    const undo = el("button", "text-btn", "Deshacer la última estrella");
+    undo.onclick = () => {
+      progress.stars.pop();
+      const i = progress.log.map((x) => x.event).lastIndexOf("star");
+      if (i >= 0) progress.log.splice(i, 1);
+      saveProgress(); renderStars();
+    };
+    list.append(el("p"), undo);
+  }
+}
+
+// ---------- Parent: settings ----------
+
+function fillVoiceList() {
+  const sel = $("set-voice");
+  const vs = speaker.spanishVoices();
+  sel.innerHTML = "";
+  if (!vs.length) { sel.append(new Option("(no encontré voces en español)", "")); return; }
+  const chosen = speaker.pickVoice();
+  vs.forEach((v) => sel.append(new Option(`${v.name} (${v.lang})`, v.voiceURI, false, chosen && v.voiceURI === chosen.voiceURI)));
+}
+
+function usageSummary() {
+  const days = (since) => new Set(progress.log
+    .filter((x) => x.event === "round_done" && new Date(x.t) >= since)
+    .map((x) => new Date(x.t).toLocaleDateString())).size;
+  const now = new Date();
+  const d7 = new Date(now - 7 * 864e5), d14 = new Date(now - 14 * 864e5);
+  const rounds = progress.log.filter((x) => x.event === "round_done").length;
+  return `Días con al menos una ronda: ${days(d7)} en los últimos 7 días, ${days(d14)} en 14. ` +
+    `Rondas en total: ${rounds}. Estrellas: ${progress.stars.length}.`;
+}
+
+function exportLog() {
+  const rows = [["timestamp", "local_date", "event", "animal", "kid"]];
+  progress.log.forEach((x) => rows.push([x.t, new Date(x.t).toLocaleDateString("en-CA"), x.event, x.animal, x.kid]));
+  const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  download(`animalitos-registro-${new Date().toISOString().slice(0, 10)}.csv`, csv, "text/csv");
+}
+
+function renderSettings() {
+  $("set-words").checked = !!settings.showWords;
+  [0, 1].forEach((i) => {
+    const s = $("set-kid" + i);
+    s.innerHTML = "";
+    KID_AVATARS.forEach((a) => s.append(new Option(a || "(ninguno)", a, false, settings.kids[i] === a)));
+    $("set-name" + i).value = settings.names[i] || "";
+  });
+  $("set-rate").value = settings.rate;
+  fillVoiceList();
+  $("usage-summary").textContent = usageSummary();
+  $("btn-install").classList.toggle("hidden", !installPrompt);
+}
+
+function openParent() {
+  show("parent");
+  renderRec(); renderStars(); renderSettings();
+}
+
+// ---------- Install (PWA) ----------
+
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; });
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+// ---------- Wiring ----------
+
+$("btn-book").onclick = () => show("book");
+$("btn-book-home").onclick = () => show("home");
+$("btn-home").onclick = () => { round = null; show("home"); };
+$("btn-replay").onclick = () => { if (round) runStep(); };
+$("btn-next").onclick = onNext;
+$("animal").onclick = onAnimalTap;
+holdToOpen($("btn-gear"), 2000, openParent);
+$("btn-parent-close").onclick = () => { if (recorder) recorder.mr.stop(); show("home"); };
+
+document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === t));
+  document.querySelectorAll(".tab-body").forEach((b) => b.classList.toggle("active", b.id === "tab-" + t.dataset.tab));
+  if (t.dataset.tab === "stars") renderStars();
+  if (t.dataset.tab === "settings") renderSettings();
+});
+
+$("btn-export-clips").onclick = exportClips;
+$("input-import-clips").onchange = (e) => { const f = e.target.files[0]; if (f) importClips(f); e.target.value = ""; };
+$("set-words").onchange = (e) => { settings.showWords = e.target.checked; saveSettings(); };
+[0, 1].forEach((i) => {
+  $("set-kid" + i).onchange = (e) => { settings.kids[i] = e.target.value; saveSettings(); };
+  $("set-name" + i).oninput = (e) => { settings.names[i] = e.target.value.trim(); saveSettings(); };
+});
+$("set-voice").onchange = (e) => { settings.voiceURI = e.target.value; saveSettings(); };
+$("set-rate").oninput = (e) => { settings.rate = Number(e.target.value); saveSettings(); };
+$("btn-test-voice").onclick = () => { speaker.stop(); speaker.sayAll([["test", "x", "¡Hola! Es un perro. El perro hace guau, guau."]]); };
+$("btn-export-log").onclick = exportLog;
+$("btn-install").onclick = async () => { if (installPrompt) { installPrompt.prompt(); installPrompt = null; renderSettings(); } };
+$("btn-reset").onclick = () => {
+  if (!confirm("¿Borrar todas las estampas, estrellas y el registro? Las grabaciones se quedan.")) return;
+  progress = { stickers: {}, stars: [], log: [], turn: 0, seen: [] };
+  saveProgress();
+  renderSettings(); renderStars();
+};
+
+show("home");

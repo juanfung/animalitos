@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#2f9e6e">
+  <title>Animalitos</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Home: the animal grid -->
+  <section id="home" class="screen active" aria-label="Animales">
+    <header class="bar">
+      <button id="btn-book" class="icon-btn big" aria-label="Libro de estampas">📒</button>
+      <div id="unlock-progress" class="unlock-progress" aria-label="Para el próximo animal"></div>
+      <button id="btn-gear" class="icon-btn gear" aria-label="Papás (mantén presionado)">
+        <span class="gear-ring"></span>⚙️
+      </button>
+    </header>
+    <div id="turn-badge" class="turn-badge hidden"></div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <!-- One animal round -->
+  <section id="round" class="screen" aria-label="Animal">
+    <header class="bar">
+      <button id="btn-home" class="icon-btn big" aria-label="Inicio">🏠</button>
+      <div id="steps" class="steps"></div>
+      <button id="btn-replay" class="icon-btn big" aria-label="Otra vez">🔁</button>
+    </header>
+    <div id="stage" class="stage">
+      <div id="step-icon" class="step-icon"></div>
+      <button id="animal" class="animal" aria-label="Animal"></button>
+      <p id="words" class="words"></p>
+      <div id="burst" class="burst"></div>
+    </div>
+    <footer class="foot">
+      <button id="btn-next" class="next-btn hidden" aria-label="Siguiente">▶</button>
+    </footer>
+  </section>
+
+  <!-- Shared sticker book -->
+  <section id="book" class="screen" aria-label="Libro de estampas">
+    <header class="bar">
+      <button id="btn-book-home" class="icon-btn big" aria-label="Inicio">🏠</button>
+      <div id="book-total" class="book-total"></div>
+      <span class="spacer"></span>
+    </header>
+    <div id="book-grid" class="book-grid"></div>
+  </section>
+
+  <!-- Parent area -->
+  <section id="parent" class="screen parent" aria-label="Papás">
+    <header class="pbar">
+      <button id="btn-parent-close" class="text-btn">← Salir</button>
+      <nav class="tabs">
+        <button data-tab="rec" class="tab active">Grabar</button>
+        <button data-tab="stars" class="tab">Estrellas</button>
+        <button data-tab="settings" class="tab">Ajustes</button>
+      </nav>
+    </header>
+
+    <div id="tab-rec" class="tab-body active">
+      <p class="hint">Elige un animal, toca <b>● Grabar</b>, di la frase y toca <b>■ Parar</b>. La app usa tu voz desde ese momento. Las frases sin grabar las lee la voz de la compu.</p>
+      <p id="rec-count" class="hint strong"></p>
+      <div id="rec-chips" class="chips"></div>
+      <div id="rec-list" class="rec-list"></div>
+      <div class="row gap">
+        <button id="btn-export-clips" class="text-btn">Guardar copia de las grabaciones</button>
+        <label class="text-btn file-btn">Cargar copia
+          <input id="input-import-clips" type="file" accept="application/json,.json" hidden>
+        </label>
+      </div>
+      <p class="hint">Las grabaciones viven solo en este teléfono. Para pasarlas al otro, guarda una copia aquí y cárgala allá.</p>
+    </div>
+
+    <div id="tab-stars" class="tab-body">
+      <p class="hint">Cuando hagan una misión fuera de la pantalla, toca <b>+ ⭐</b>. Las estrellas salen en el libro de estampas.</p>
+      <div id="star-list" class="star-list"></div>
+    </div>
+
+    <div id="tab-settings" class="tab-body">
+      <div class="setting">
+        <label><input id="set-words" type="checkbox"> Mostrar las palabras en la pantalla</label>
+      </div>
+      <div class="setting">
+        <p class="label">Turnos (opcional): un dibujo para cada niño. La app los alterna.</p>
+        <div class="row gap">
+          <select id="set-kid0" aria-label="Niño 1"></select>
+          <input id="set-name0" type="text" placeholder="Nombre 1" maxlength="20">
+        </div>
+        <div class="row gap">
+          <select id="set-kid1" aria-label="Niño 2"></select>
+          <input id="set-name1" type="text" placeholder="Nombre 2" maxlength="20">
+        </div>
+      </div>
+      <div class="setting">
+        <p class="label">Voz de la compu (cuando no hay grabación)</p>
+        <div class="row gap">
+          <select id="set-voice"></select>
+          <button id="btn-test-voice" class="text-btn">Probar</button>
+        </div>
+        <label class="row gap">Velocidad <input id="set-rate" type="range" min="0.6" max="1.2" step="0.05"></label>
+      </div>
+      <div class="setting">
+        <p class="label">Uso</p>
+        <p id="usage-summary" class="hint"></p>
+        <button id="btn-export-log" class="text-btn">Descargar registro (CSV)</button>
+      </div>
+      <div class="setting">
+        <button id="btn-install" class="text-btn hidden">Instalar en este teléfono</button>
+        <button id="btn-reset" class="text-btn danger">Borrar estampas y estrellas</button>
+      </div>
+      <p class="hint small">Animalitos, prototipo 0.1</p>
+    </div>
+  </section>
+
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
