@@ -1,5 +1,5 @@
 // Offline cache for the app shell. Bump VERSION when files change.
-const VERSION = "animalitos-v2";
+const VERSION = "animalitos-v3";
 const FILES = ["./", "index.html", "style.css", "content.js", "art.js", "app.js", "memory.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 

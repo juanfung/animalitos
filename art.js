@@ -37,8 +37,8 @@ const ART = {
   gato: {
     draw: `${SHADOW}
       <path d="M200 252 Q262 252 252 192 Q248 172 232 178" stroke="#7D8894" stroke-width="16" fill="none" stroke-linecap="round"/>
-      <path d="M100 272 Q96 190 150 186 Q204 190 200 272 Z" fill="#9AA5B1"/>
-      <ellipse cx="150" cy="234" rx="24" ry="34" fill="#E9EDF1"/>
+      <path d="M100 272 Q94 166 150 158 Q206 166 200 272 Z" fill="#9AA5B1"/>
+      <ellipse cx="150" cy="226" rx="26" ry="40" fill="#E9EDF1"/>
       <ellipse cx="128" cy="270" rx="16" ry="9" fill="#E9EDF1"/>
       <ellipse cx="172" cy="270" rx="16" ry="9" fill="#E9EDF1"/>
       <polygon points="100,84 110,30 142,64" fill="#9AA5B1"/>
