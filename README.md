@@ -1,6 +1,6 @@
 # Animalitos
 
-A small family web app for practicing Spanish with animals. Prototype 0.1.
+A small family web app for practicing Spanish with animals. Prototype 0.2.
 
 Plain HTML, CSS and JavaScript, no build step. Progress and voice recordings stay on the device.
 
@@ -8,9 +8,13 @@ Plain HTML, CSS and JavaScript, no build step. Progress and voice recordings sta
 
 1. **Meet:** a big animal, its name and its sound.
 2. **Fact:** one short fact.
-3. **Find:** "¿Dónde está la cola?" Tap the animal.
+3. **Find:** "¿Dónde está la cola?" Tap that part of the animal. A miss says "¡Casi!", and after two misses the right part glows.
 4. **Sticker:** it goes in the shared sticker book. Every 2 stickers open a new animal.
 5. **Off-screen mission:** something to do or say away from the screen. A parent gives a star when it's done.
+
+## Memoria
+
+Tap 🃏 for the memory card game. The left button is the easy level (4 pairs, picture and picture), the right one the harder level (6 pairs, picture and word). Flipping a card says the name. A miss passes the turn when turn avatars are set; finding every pair earns a sticker.
 
 ## Parent area
 
@@ -35,5 +39,7 @@ Open the GitHub Pages address in Chrome, then menu ⋮ > **Add to home screen** 
 ## Files
 
 - `content.js`: the animals and every line.
-- `app.js`, `style.css`, `index.html`: the app.
+- `art.js`: the flat drawings, each with an invisible tap zone (`hit`) for its question.
+- `memory.js`: the memory card game.
+- `app.js`, `style.css`, `index.html`: the rest of the app.
 - `sw.js`: offline cache. Bump `VERSION` after changing files.

@@ -187,6 +187,7 @@ function show(id) {
   document.body.classList.toggle("show-words", !!settings.showWords);
   if (id === "home") renderHome();
   if (id === "book") renderBook();
+  if (id === "memory") showMemoryLevels();
 }
 
 function renderUnlockProgress(container) {
@@ -197,8 +198,8 @@ function renderUnlockProgress(container) {
   container.append(el("span", "", "→ 🎁"));
 }
 
-function renderTurnBadge() {
-  const b = $("turn-badge");
+function renderTurnBadge(badgeId = "turn-badge") {
+  const b = $(badgeId);
   if (!kidsOn()) { b.classList.add("hidden"); return; }
   b.classList.remove("hidden");
   b.innerHTML = "";
@@ -214,7 +215,8 @@ function renderHome() {
   grid.innerHTML = "";
   ANIMALS.forEach((a) => {
     const open = isUnlocked(a.id);
-    const c = el("button", "card" + (open ? "" : " locked"), open ? a.emoji : "🔒");
+    const c = el("button", "card" + (open ? "" : " locked"), open ? "" : "🔒");
+    if (open) c.innerHTML = animalSvg(a.id, false);
     c.style.background = a.color;
     c.setAttribute("aria-label", open ? a.name : "bloqueado");
     if (open) {
@@ -236,8 +238,9 @@ function renderBook() {
   ANIMALS.forEach((a) => {
     const n = progress.stickers[a.id] || 0;
     const open = isUnlocked(a.id);
-    const s = el("div", "slot " + (n ? "got" : open ? "empty" : "locked"), n ? a.emoji : open ? "" : "🔒");
+    const s = el("div", "slot " + (n ? "got" : open ? "empty" : "locked"), n ? "" : open ? "" : "🔒");
     if (n) {
+      s.innerHTML = animalSvg(a.id, false);
       s.style.background = a.color;
       if (n > 1) s.append(el("span", "n", "×" + n));
     }
@@ -255,10 +258,10 @@ let round = null;
 
 function startRound(a) {
   if (!progress.seen.includes(a.id)) { progress.seen.push(a.id); saveProgress(); }
-  round = { a, step: 0, unlockedNew: false };
+  round = { a, step: 0, unlockedNew: false, misses: 0 };
   show("round");
   const btn = $("animal");
-  btn.textContent = a.emoji;
+  btn.innerHTML = animalSvg(a.id);
   btn.style.background = a.color;
   logEvent("round_start", a.id);
   saveProgress();
@@ -320,8 +323,7 @@ async function runStep() {
   setDots();
   nextVisible(false);
   const btn = $("animal");
-  btn.classList.remove("ask", "sticker");
-  btn.textContent = a.emoji;
+  btn.classList.remove("ask", "sticker", "hint");
   $("step-icon").textContent = { meet: "", fact: "💡", ask: kidsOn() ? settings.kids[progress.turn] + " ❓" : "❓", sticker: "", mission: "🏃" }[name];
   const lines = stepLines();
   $("words").textContent = lines.map((l) => l[2]).join(" ");
@@ -331,7 +333,7 @@ async function runStep() {
   if (name === "sticker") {
     btn.classList.add("sticker");
     anim("pop");
-    burst(["⭐", "✨", a.emoji]);
+    burst(["⭐", "✨", "🌟"]);
     if (navigator.vibrate) navigator.vibrate(40);
   }
   const finished = await speaker.sayAll(lines);
@@ -339,11 +341,20 @@ async function runStep() {
   if (name !== "ask") nextVisible(true);
 }
 
-async function onAnimalTap() {
+// In the "find" step only a tap inside the part's hit zone counts.
+// A miss says "¡Casi!"; after two misses the zone glows as a hint.
+async function onAnimalTap(e) {
   if (!round) return;
   const name = STEPS[round.step];
+  if (name === "ask" && !(e && e.target.closest && e.target.closest(".hit"))) {
+    round.misses++;
+    anim("wiggle");
+    if (round.misses >= 2) $("animal").classList.add("hint");
+    speaker.sayAll([["general", "almost", GENERAL.lines.almost]]);
+    return;
+  }
   if (name === "ask") {
-    $("animal").classList.remove("ask");
+    $("animal").classList.remove("ask", "hint");
     anim("wiggle");
     burst(["✨", "💚", "⭐"]);
     if (navigator.vibrate) navigator.vibrate(30);
@@ -357,13 +368,17 @@ async function onAnimalTap() {
   }
 }
 
-function giveSticker() {
+// Adds one sticker for an animal. Returns true if that opened a new animal.
+function addSticker(id) {
   const before = unlockedCount();
-  const id = round.a.id;
   progress.stickers[id] = (progress.stickers[id] || 0) + 1;
-  round.unlockedNew = unlockedCount() > before;
   logEvent("sticker", id);
   saveProgress();
+  return unlockedCount() > before;
+}
+
+function giveSticker() {
+  round.unlockedNew = addSticker(round.a.id);
   round.step = STEPS.indexOf("sticker");
   runStep();
 }
@@ -634,12 +649,16 @@ let installPrompt = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; });
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  // When a new version takes over, reload once so the phone shows it.
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController) location.reload(); });
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
 // ---------- Wiring ----------
 
 $("btn-book").onclick = () => show("book");
+$("btn-memory").onclick = () => show("memory");
 $("btn-book-home").onclick = () => show("home");
 $("btn-home").onclick = () => { round = null; show("home"); };
 $("btn-replay").onclick = () => { if (round) runStep(); };

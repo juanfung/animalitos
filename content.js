@@ -2,9 +2,8 @@
 // Each animal has five lines the app plays. Any line can be recorded in the
 // parent screen; until it is, the phone's Spanish voice reads the text.
 //
-// emoji and color are placeholders until the real art is picked.
-// "parts" (optional, for later): hotspots on real art, as {x, y, r} in
-// percent of the picture. With no parts, any tap on the animal counts.
+// The drawings and their tap zones are in art.js. color is the card's
+// background; emoji is only used in the parent screens.
 
 const ANIMALS = [
   {
@@ -120,6 +119,8 @@ const GENERAL = {
     unlock: "¡Hay un animal nuevo!",
     missionIntro: "Una misión para ti:",
     turn: "Te toca a ti.",
+    almost: "¡Casi! Busca otra vez.",
+    memoryWin: "¡Encontraste todas las parejas!",
   },
 };
 
@@ -134,6 +135,8 @@ const LINE_LABELS = {
   unlock: "Animal nuevo",
   missionIntro: "Antes de la misión",
   turn: "Turno",
+  almost: "Casi (toque fuera)",
+  memoryWin: "Memoria: ganaron",
 };
 
 // Start with this many animals open; every N new stickers opens the next one.

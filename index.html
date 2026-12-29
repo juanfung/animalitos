@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#2f9e6e">
   <title>Animalitos</title>
+  <meta name="claude:search" content="A small Spanish-practice game for young children with ten flat-style animal drawings. Kids hear each animal's name and a fact, tap the part a question asks about, collect stickers, and play a memory card game. Similar to a picture-card or flashcard app for preschoolers.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -14,7 +15,10 @@
   <!-- Home: the animal grid -->
   <section id="home" class="screen active" aria-label="Animales">
     <header class="bar">
-      <button id="btn-book" class="icon-btn big" aria-label="Libro de estampas">📒</button>
+      <div class="row gap-s">
+        <button id="btn-book" class="icon-btn big" aria-label="Libro de estampas">📒</button>
+        <button id="btn-memory" class="icon-btn big" aria-label="Memoria">🃏</button>
+      </div>
       <div id="unlock-progress" class="unlock-progress" aria-label="Para el próximo animal"></div>
       <button id="btn-gear" class="icon-btn gear" aria-label="Papás (mantén presionado)">
         <span class="gear-ring"></span>⚙️
@@ -40,6 +44,25 @@
     <footer class="foot">
       <button id="btn-next" class="next-btn hidden" aria-label="Siguiente">▶</button>
     </footer>
+  </section>
+
+  <!-- Memoria: memory card game (memory.js) -->
+  <section id="memory" class="screen" aria-label="Memoria">
+    <header class="bar">
+      <button id="btn-mem-home" class="icon-btn big" aria-label="Inicio">🏠</button>
+      <div id="mem-score" class="mem-score"></div>
+      <div id="mem-turn" class="turn-badge hidden"></div>
+    </header>
+    <div id="mem-body" class="mem-body">
+      <div id="mem-levels" class="mem-levels">
+        <button id="btn-mem-easy" class="level-btn" aria-label="Fácil"></button>
+        <button id="btn-mem-hard" class="level-btn" aria-label="Difícil"></button>
+      </div>
+      <div id="mem-grid" class="mem-grid hidden"></div>
+      <div id="mem-again" class="foot hidden">
+        <button id="btn-mem-again" class="next-btn" aria-label="Otra vez">🔁</button>
+      </div>
+    </div>
   </section>
 
   <!-- Shared sticker book -->
@@ -114,11 +137,13 @@
         <button id="btn-install" class="text-btn hidden">Instalar en este teléfono</button>
         <button id="btn-reset" class="text-btn danger">Borrar estampas y estrellas</button>
       </div>
-      <p class="hint small">Animalitos, prototipo 0.1</p>
+      <p class="hint small">Animalitos, prototipo 0.2</p>
     </div>
   </section>
 
   <script src="content.js"></script>
+  <script src="art.js"></script>
   <script src="app.js"></script>
+  <script src="memory.js"></script>
 </body>
 </html>
