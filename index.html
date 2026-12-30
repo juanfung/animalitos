@@ -5,26 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#2f9e6e">
   <title>Animalitos</title>
-  <meta name="claude:search" content="A small Spanish-practice game for young children with ten flat-style animal drawings. Kids hear each animal's name and a fact, tap the part a question asks about, collect stickers, play a memory card game and a record-and-repeat voice game, and a fill-in-the-blank story game like mad libs. A help button on each game explains how to play with big pictures and a spoken line. Similar to a picture-card or flashcard app for preschoolers.">
+  <meta name="claude:search" content="A small Spanish-practice game for young children that opens on four big picture tiles, one per game with ten flat-style animal drawings. Kids hear each animal's name and a fact, tap the part a question asks about, collect stickers, play a memory card game and a record-and-repeat voice game, and a fill-in-the-blank story game like mad libs. A help button on each game explains how to play with big pictures and a spoken line. Similar to a picture-card or flashcard app for preschoolers.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Home: the animal grid -->
-  <section id="home" class="screen active" aria-label="Animales">
+  <!-- Home: one big tile per game. A tile says its name, then opens it. -->
+  <section id="home" class="screen active" aria-label="Inicio">
     <header class="bar">
+      <button id="btn-book" class="icon-btn big" aria-label="Libro de estampas">📒</button>
       <div class="row gap-s">
-        <button id="btn-book" class="icon-btn big" aria-label="Libro de estampas">📒</button>
-        <button id="btn-memory" class="icon-btn big" aria-label="Memoria">🃏</button>
-        <button id="btn-eco" class="icon-btn big" aria-label="Eco">🎤</button>
-        <button id="btn-story" class="icon-btn big" aria-label="Cuentos">📖</button>
+        <button id="btn-help-home" class="icon-btn big help-btn" aria-label="Cómo jugar">❓</button>
+        <button id="btn-gear" class="icon-btn gear" aria-label="Papás (mantén presionado)">
+          <span class="gear-ring"></span>⚙️
+        </button>
       </div>
+    </header>
+    <div class="tiles">
+      <button id="tile-animals" class="tile" style="background:#f4c27a" aria-label="Animales"><span class="tile-pic" id="tile-animals-pic"></span><span class="tile-name">Animales</span></button>
+      <button id="tile-memory" class="tile" style="background:#a8dc8c" aria-label="Memoria"><span class="tile-pic">🃏</span><span class="tile-name">Memoria</span></button>
+      <button id="tile-eco" class="tile" style="background:#f7a8a0" aria-label="Eco"><span class="tile-pic">🎤</span><span class="tile-name">Eco</span></button>
+      <button id="tile-story" class="tile" style="background:#b9a6d9" aria-label="Cuentos"><span class="tile-pic">📖</span><span class="tile-name">Cuentos</span></button>
+    </div>
+  </section>
+
+  <!-- Animales: the animal grid -->
+  <section id="animals" class="screen" aria-label="Animales">
+    <header class="bar">
+      <button id="btn-animals-home" class="icon-btn big" aria-label="Inicio">🏠</button>
       <div id="unlock-progress" class="unlock-progress" aria-label="Para el próximo animal"></div>
-      <button id="btn-gear" class="icon-btn gear" aria-label="Papás (mantén presionado)">
-        <span class="gear-ring"></span>⚙️
-      </button>
+      <span class="spacer"></span>
     </header>
     <div id="turn-badge" class="turn-badge hidden"></div>
     <div id="grid" class="grid"></div>
@@ -220,13 +232,15 @@
         <button id="btn-install" class="text-btn hidden">Instalar en este teléfono</button>
         <button id="btn-reset" class="text-btn danger">Borrar estampas y estrellas</button>
       </div>
-      <p class="hint small">Animalitos, prototipo 0.5</p>
+      <p class="hint small">Animalitos, prototipo 0.6</p>
     </div>
 
     <div id="tab-help" class="tab-body help-text">
       <p class="hint">Cada juego tiene un botón <b>❓</b> arriba. Lo dice en voz alta con dibujos, para que lo entiendan sin leer. La primera vez que abren un juego, se pone solo. Puedes grabar esas frases con tu voz en Grabar, en “❓ Cómo jugar”.</p>
 
-      <h3>🐶 Animales (en la pantalla de inicio)</h3>
+      <p>La pantalla de inicio tiene un cuadro grande para cada juego. Al tocarlo dice su nombre y lo abre. <b>🏠</b> siempre regresa al inicio, y el libro de estampas <b>📒</b> está arriba.</p>
+
+      <h3>🐶 Animales</h3>
       <p>Tocan un animal. Oyen su nombre y su sonido, luego un dato. Después la app pregunta por una parte del animal (la cola, los bigotes) y tienen que tocar esa parte. Si tocan otra, dice “¡Casi!” y a la segunda falla la parte brilla. Ganan una estampa y una misión para hacer fuera de la pantalla. <b>▶</b> pasa al siguiente paso y <b>🔁</b> lo repite.</p>
       <p>Empiezan con 2 animales. Cada 2 estampas se abre otro (las estrellitas arriba cuentan cuánto falta).</p>
 

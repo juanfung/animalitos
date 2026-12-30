@@ -185,7 +185,7 @@ function show(id) {
   speaker.stop();
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
   document.body.classList.toggle("show-words", !!settings.showWords);
-  if (id === "home") renderHome();
+  if (id === "animals") renderAnimals();
   if (id === "book") renderBook();
   if (id === "memory") { showMemoryLevels(); firstHelp("memory"); }
   if (id === "eco") { showEcoMenu(); firstHelp("eco"); }
@@ -210,7 +210,7 @@ function renderTurnBadge(badgeId = "turn-badge") {
   if (nm) b.append(el("span", "nm words-inline", nm));
 }
 
-function renderHome() {
+function renderAnimals() {
   renderUnlockProgress($("unlock-progress"));
   renderTurnBadge();
   const grid = $("grid");
@@ -395,7 +395,7 @@ function onNext() {
     if (kidsOn()) progress.turn = 1 - progress.turn;
     saveProgress();
     round = null;
-    show("home");
+    show("animals");
     return;
   }
   round.step++;
@@ -669,11 +669,26 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 
 // ---------- Wiring ----------
 
+// A home tile says the game's name, then opens it.
+let opening = false;
+async function openGame(tile, screenId, lineKey) {
+  if (opening) return;
+  opening = true;
+  tile.classList.remove("pop"); void tile.offsetWidth; tile.classList.add("pop");
+  await speaker.sayAll([["general", lineKey, GENERAL.lines[lineKey]]]);
+  opening = false;
+  show(screenId);
+}
+$("tile-animals-pic").innerHTML = animalSvg("perro", false);
+$("tile-animals").onclick = (e) => openGame(e.currentTarget, "animals", "tileAnimals");
+$("tile-memory").onclick = (e) => openGame(e.currentTarget, "memory", "tileMemory");
+$("tile-eco").onclick = (e) => openGame(e.currentTarget, "eco", "tileEco");
+$("tile-story").onclick = (e) => openGame(e.currentTarget, "story", "tileStory");
+
 $("btn-book").onclick = () => show("book");
-$("btn-memory").onclick = () => show("memory");
-$("btn-eco").onclick = () => show("eco");
 $("btn-book-home").onclick = () => show("home");
-$("btn-home").onclick = () => { round = null; show("home"); };
+$("btn-animals-home").onclick = () => show("home");
+$("btn-home").onclick = () => { round = null; show("animals"); };
 $("btn-replay").onclick = () => { if (round) runStep(); };
 $("btn-next").onclick = onNext;
 $("animal").onclick = onAnimalTap;

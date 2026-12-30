@@ -209,7 +209,6 @@ async function playStory() {
 
 // ---------- Wiring ----------
 
-$("btn-story").onclick = () => show("story");
 $("btn-story-mic").onclick = onStoryMic;
 $("btn-story-skip").onclick = () => { if (story && !story.rec) storyNext(); };
 $("btn-story-replay").onclick = () => { if (story) playStory(); };

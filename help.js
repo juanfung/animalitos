@@ -9,6 +9,7 @@ let helpToken = 0;
 
 // Which games a screen should explain right now.
 function helpKeys(screenId) {
+  if (screenId === "home") return ["home"];
   if (screenId === "round") return ["explore"];
   if (screenId === "memory") return ["memory"];
   if (screenId === "story") return ["story"];
@@ -79,6 +80,7 @@ async function onHelpButton(screenId) {
 }
 
 $("help").onclick = closeHelp;
+$("btn-help-home").onclick = () => onHelpButton("home");
 $("btn-help-round").onclick = () => onHelpButton("round");
 $("btn-help-mem").onclick = () => onHelpButton("memory");
 $("btn-help-eco").onclick = () => onHelpButton("eco");

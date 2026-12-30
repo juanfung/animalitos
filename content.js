@@ -131,6 +131,10 @@ const GENERAL = {
     storyWhat: "¿Qué comida?",
     storySay: "¡Dilo tú!",
     storyListen: "¡Escuchen su cuento!",
+    tileAnimals: "Animales",
+    tileMemory: "Memoria",
+    tileEco: "Eco",
+    tileStory: "Cuentos",
   },
 };
 
@@ -145,6 +149,7 @@ const HELP = {
     eco: "Escucha a papá. Toca el micrófono y repite lo que dijo. Luego oyes a papá y tu voz.",
     who: "Escucha la voz. ¿Es papá, tu hermano o la compu? Toca quién habla.",
     story: "Elige un dibujo y dilo con tu voz. Al final, escuchen el cuento que hicieron.",
+    home: "Toca un juego para jugar. Tus estampas están en el libro.",
   },
 };
 const HELP_PICS = {
@@ -153,6 +158,7 @@ const HELP_PICS = {
   eco: ["🧔", "🎤", "🔊"],
   who: ["👂", "🧔 🧒 🤖", "👆"],
   story: ["👆", "🎤", "📖"],
+  home: ["👆", "🐶 🃏 🎤 📖", "📒"],
 };
 
 // Cuentos con huecos: short stories with gaps, like mad libs.
@@ -223,6 +229,11 @@ const LINE_LABELS = {
   storyWhat: "Cuentos: ¿qué comida?",
   storySay: "Cuentos: te toca decirlo",
   storyListen: "Cuentos: al escuchar el cuento",
+  home: "Inicio",
+  tileAnimals: "Inicio: Animales",
+  tileMemory: "Inicio: Memoria",
+  tileEco: "Inicio: Eco",
+  tileStory: "Inicio: Cuentos",
 };
 
 // Start with this many animals open; every N new stickers opens the next one.
