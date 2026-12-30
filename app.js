@@ -189,6 +189,7 @@ function show(id) {
   if (id === "book") renderBook();
   if (id === "memory") { showMemoryLevels(); firstHelp("memory"); }
   if (id === "eco") { showEcoMenu(); firstHelp("eco"); }
+  if (id === "story") { showStoryMenu(); firstHelp("story"); }
 }
 
 function renderUnlockProgress(container) {
@@ -424,7 +425,7 @@ function holdToOpen(btn, ms, onOpen) {
 let recGroup = ANIMALS[0].id;
 let recorder = null;
 
-function groups() { return [...ANIMALS, GENERAL, HELP]; }
+function groups() { return [...ANIMALS, GENERAL, HELP, ...STORIES]; }
 
 async function renderRec() {
   const keys = await clips.keys();
@@ -458,7 +459,7 @@ async function renderRec() {
     const key = clipKey(g.id, k);
     const has = keys.has(key);
     const item = el("div", "rec-item");
-    item.append(el("div", "lbl", LINE_LABELS[k] || k));
+    item.append(el("div", "lbl", LINE_LABELS[k] || k.replace("parte", "Parte ")));
     item.append(el("div", "txt", text));
     if (k === "name" && g.variant) item.append(el("div", "tip", `Puedes agregar: “¡Un ${g.variant}!”`));
     const row = el("div", "row gap");

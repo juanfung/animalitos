@@ -30,11 +30,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (min-width: 700px) { .grid { grid-template-columns: repeat(4, 1fr); } }
 
 .unlock-progress { display: flex; gap: 6px; font-size: 26px; }
-/* Three game buttons share the home bar, so shrink things a little on phones. */
+/* Four game buttons share the home bar, so shrink things on phones. */
 @media (max-width: 430px) {
-  #home .bar { gap: 6px; padding: 10px 8px; }
-  #home .icon-btn.big { width: 54px; height: 54px; font-size: 28px; }
-  #home .unlock-progress { gap: 2px; font-size: 19px; }
+  #home .bar { gap: 6px; padding: 10px 8px; flex-wrap: wrap; }
+  #home .gap-s { gap: 4px; }
+  #home .icon-btn.big { width: 46px; height: 46px; font-size: 24px; border-radius: 14px; }
+  #home .unlock-progress { gap: 1px; font-size: 16px; }
 }
 .turn-badge { align-self: center; font-size: 40px; background: #fff; border-radius: 999px; padding: 4px 18px; box-shadow: 0 3px 0 #e6d9bf; }
 .turn-badge .nm { font-size: 18px; margin-left: 6px; vertical-align: middle; }
@@ -160,3 +161,12 @@ body.show-words .words { display: block; }
 @media (prefers-reduced-motion: reduce) { .help-pic { animation: none; opacity: 1; } }
 .help-text h3 { font-size: 17px; margin: 18px 0 4px; }
 .help-text p { font-size: 15px; line-height: 1.45; margin: 4px 0; }
+
+/* Cuentos (story.js) */
+.story-pic { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 60px; padding: 10%; }
+.story-choice { padding: 0; overflow: hidden; }
+.story-picked { width: min(52vw, 32vh); aspect-ratio: 1; margin: 6px 0; }
+.story-picked .story-pic { font-size: min(26vw, 16vh); box-shadow: 0 6px 0 rgba(0,0,0,.12); background: #fff; }
+.story-strip { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; position: relative; }
+.story-strip .story-pic { width: 84px; height: 84px; font-size: 44px; background: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.12); }
+.story-strip .pop { animation: pop .45s; }

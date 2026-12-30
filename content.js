@@ -126,6 +126,11 @@ const GENERAL = {
     ecoWin: "¡Qué bien hablas español!",
     whoAsk: "¿Quién habla?",
     whoEmpty: "Primero jueguen a Eco para grabar sus voces.",
+    storyWho: "¿Quién?",
+    storyWhere: "¿Dónde?",
+    storyWhat: "¿Qué comida?",
+    storySay: "¡Dilo tú!",
+    storyListen: "¡Escuchen su cuento!",
   },
 };
 
@@ -139,6 +144,7 @@ const HELP = {
     memory: "Voltea dos cartas. Si son iguales, ¡es una pareja! Encuentren todas las parejas.",
     eco: "Escucha a papá. Toca el micrófono y repite lo que dijo. Luego oyes a papá y tu voz.",
     who: "Escucha la voz. ¿Es papá, tu hermano o la compu? Toca quién habla.",
+    story: "Elige un dibujo y dilo con tu voz. Al final, escuchen el cuento que hicieron.",
   },
 };
 const HELP_PICS = {
@@ -146,7 +152,48 @@ const HELP_PICS = {
   memory: ["🃏", "🃏", "💚", "⭐"],
   eco: ["🧔", "🎤", "🔊"],
   who: ["👂", "🧔 🧒 🤖", "👆"],
+  story: ["👆", "🎤", "📖"],
 };
+
+// Cuentos con huecos: short stories with gaps, like mad libs.
+// In a story's parts, a word that names a kind of gap ("animal", "lugar",
+// "comida") is a gap; anything else is a line papá reads. The boys fill
+// each gap by picking a picture and saying it, then the app plays the whole
+// story: papá's lines with their voices in the gaps.
+// Gaps come before nouns that carry their own "el/la/un/una", so any pick
+// fits the sentence.
+const STORY_GAPS = {
+  animal: { icon: "🐾", ask: "storyWho" }, // picks from the ten animals
+  lugar: {
+    icon: "🗺️", ask: "storyWhere",
+    pics: [["🏖️", "la playa"], ["🌳", "el bosque"], ["🌙", "la luna"], ["🏫", "la escuela"], ["🏠", "la casa"], ["🛝", "el parque"]],
+  },
+  comida: {
+    icon: "🍽️", ask: "storyWhat",
+    pics: [["🍎", "una manzana"], ["🍌", "un plátano"], ["🍕", "una pizza"], ["🌮", "un taco"], ["🍦", "un helado"], ["🥑", "un aguacate"]],
+  },
+};
+
+const STORIES = [
+  {
+    id: "picnic", name: "Cuento del picnic", emoji: "🧺",
+    parts: ["Un día,", "animal", "estaba en", "lugar",
+      "¡Tenía mucha hambre! Abrió su mochila y sacó", "comida",
+      "¡Ñam, ñam! Y colorín colorado, este cuento se ha acabado."],
+  },
+  {
+    id: "fiesta", name: "Cuento de la fiesta", emoji: "🎉",
+    parts: ["Había una fiesta en", "lugar", "Primero llegó", "animal",
+      "y luego llegó", "animal", "¡Todos comieron", "comida",
+      "y bailaron toda la noche! Colorín colorado, este cuento se ha acabado."],
+  },
+];
+
+// Papá's lines become recordable in Grabar as "parte1", "parte2", ...
+STORIES.forEach((s) => {
+  s.lines = {};
+  s.parts.filter((p) => !STORY_GAPS[p]).forEach((p, i) => { s.lines["parte" + (i + 1)] = p; });
+});
 
 const LINE_LABELS = {
   name: "Nombre",
@@ -170,6 +217,12 @@ const LINE_LABELS = {
   memory: "Memoria",
   eco: "Eco",
   who: "¿Quién habla?",
+  story: "Cuentos",
+  storyWho: "Cuentos: ¿quién?",
+  storyWhere: "Cuentos: ¿dónde?",
+  storyWhat: "Cuentos: ¿qué comida?",
+  storySay: "Cuentos: te toca decirlo",
+  storyListen: "Cuentos: al escuchar el cuento",
 };
 
 // Start with this many animals open; every N new stickers opens the next one.

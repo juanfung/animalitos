@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#2f9e6e">
   <title>Animalitos</title>
-  <meta name="claude:search" content="A small Spanish-practice game for young children with ten flat-style animal drawings. Kids hear each animal's name and a fact, tap the part a question asks about, collect stickers, play a memory card game and a record-and-repeat voice game. A help button on each game explains how to play with big pictures and a spoken line. Similar to a picture-card or flashcard app for preschoolers.">
+  <meta name="claude:search" content="A small Spanish-practice game for young children with ten flat-style animal drawings. Kids hear each animal's name and a fact, tap the part a question asks about, collect stickers, play a memory card game and a record-and-repeat voice game, and a fill-in-the-blank story game like mad libs. A help button on each game explains how to play with big pictures and a spoken line. Similar to a picture-card or flashcard app for preschoolers.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -19,6 +19,7 @@
         <button id="btn-book" class="icon-btn big" aria-label="Libro de estampas">📒</button>
         <button id="btn-memory" class="icon-btn big" aria-label="Memoria">🃏</button>
         <button id="btn-eco" class="icon-btn big" aria-label="Eco">🎤</button>
+        <button id="btn-story" class="icon-btn big" aria-label="Cuentos">📖</button>
       </div>
       <div id="unlock-progress" class="unlock-progress" aria-label="Para el próximo animal"></div>
       <button id="btn-gear" class="icon-btn gear" aria-label="Papás (mantén presionado)">
@@ -106,6 +107,37 @@
     </div>
   </section>
 
+  <!-- Cuentos con huecos: fill the gaps, then hear the story (story.js) -->
+  <section id="story" class="screen" aria-label="Cuentos">
+    <header class="bar">
+      <button id="btn-story-home" class="icon-btn big" aria-label="Inicio">🏠</button>
+      <div id="story-dots" class="steps"></div>
+      <div id="story-turn" class="turn-badge hidden"></div>
+      <button id="btn-help-story" class="icon-btn big help-btn" aria-label="Cómo jugar">❓</button>
+    </header>
+    <div class="mem-body">
+      <div id="story-menu" class="mem-levels"></div>
+      <div id="story-fill" class="eco-play hidden">
+        <div id="story-q" class="eco-who-talks"></div>
+        <div id="story-choices" class="who-choices"></div>
+        <div id="story-picked" class="story-picked hidden"></div>
+        <div class="foot row gap-l">
+          <button id="btn-story-mic" class="eco-mic hidden" aria-label="Grabar">🎤</button>
+          <button id="btn-story-skip" class="next-btn hidden" aria-label="Siguiente">▶</button>
+        </div>
+      </div>
+      <div id="story-play" class="eco-play hidden">
+        <div id="story-who-talks" class="eco-who-talks"></div>
+        <div id="story-strip" class="story-strip"></div>
+        <p id="story-words" class="words"></p>
+        <div class="foot row gap-l">
+          <button id="btn-story-replay" class="icon-btn big hidden" aria-label="Otra vez">🔁</button>
+          <button id="btn-story-again" class="next-btn hidden" aria-label="Otro cuento">▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Shared sticker book -->
   <section id="book" class="screen" aria-label="Libro de estampas">
     <header class="bar">
@@ -188,7 +220,7 @@
         <button id="btn-install" class="text-btn hidden">Instalar en este teléfono</button>
         <button id="btn-reset" class="text-btn danger">Borrar estampas y estrellas</button>
       </div>
-      <p class="hint small">Animalitos, prototipo 0.4</p>
+      <p class="hint small">Animalitos, prototipo 0.5</p>
     </div>
 
     <div id="tab-help" class="tab-body help-text">
@@ -207,6 +239,9 @@
       <h3>🧔❓ ¿Quién habla?</h3>
       <p>Está en la pantalla de Eco. Suena una voz (la tuya, la de un hermano o la de la compu 🤖) y tocan quién es. Necesita al menos una grabación de Eco o de Grabar. Cinco aciertos ganan una estampa.</p>
 
+      <h3>📖 Cuentos</h3>
+      <p>Un cuento con huecos, como los “mad libs”. Para cada hueco la app pregunta “¿Quién?”, “¿Dónde?” o “¿Qué comida?” y muestra tres dibujos. Tocan uno, tocan el micrófono y lo dicen (o <b>▶</b> para que lo diga la compu). Al final oyen el cuento entero: tu voz en las frases y la suya en los huecos. <b>🔁</b> lo repite. Cada cuento gana una estampa. Sus voces de los cuentos no se guardan. Tus frases de cada cuento están en Grabar.</p>
+
       <h3>📒 Libro de estampas</h3>
       <p>Muestra las estampas y las estrellas de las misiones. Al tocar una estampa dice el nombre del animal.</p>
 
@@ -220,6 +255,7 @@
   <script src="app.js"></script>
   <script src="memory.js"></script>
   <script src="eco.js"></script>
+  <script src="story.js"></script>
   <script src="help.js"></script>
 </body>
 </html>

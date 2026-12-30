@@ -11,6 +11,7 @@ let helpToken = 0;
 function helpKeys(screenId) {
   if (screenId === "round") return ["explore"];
   if (screenId === "memory") return ["memory"];
+  if (screenId === "story") return ["story"];
   if (screenId === "eco") {
     if (eco && eco.mode === "who") return ["who"];
     if (eco && eco.mode === "eco") return ["eco"];
@@ -68,13 +69,17 @@ function firstHelp(key) {
 // The ❓ button. After the help, pick the game up where it was.
 async function onHelpButton(screenId) {
   if (screenId === "eco" && eco && eco.rec) return; // don't talk over a recording
+  if (screenId === "story" && story && story.rec) return;
   await showHelp(helpKeys(screenId));
   if (screenId === "round" && round) runStep();
   if (screenId === "eco" && eco && eco.mode === "eco" && ecoAnimal()) ecoListen(true);
   if (screenId === "eco" && eco && eco.mode === "who" && eco.current) whoPlay();
+  const gap = story && story.gaps[story.i];
+  if (screenId === "story" && gap && !gap.pick) askGap();
 }
 
 $("help").onclick = closeHelp;
 $("btn-help-round").onclick = () => onHelpButton("round");
 $("btn-help-mem").onclick = () => onHelpButton("memory");
 $("btn-help-eco").onclick = () => onHelpButton("eco");
+$("btn-help-story").onclick = () => onHelpButton("story");
