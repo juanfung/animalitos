@@ -217,7 +217,10 @@ async function startWho() {
   $("eco-who").classList.remove("hidden");
   logEvent("who_start", "");
   saveProgress();
-  whoAsk(true);
+  const game = eco;
+  const first = firstHelp("who");
+  if (first) await first;
+  if (!ecoGone(game)) whoAsk(true);
 }
 
 function renderWho() {

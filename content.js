@@ -129,6 +129,25 @@ const GENERAL = {
   },
 };
 
+// "How to play", one line per game. The ❓ button on a game says its line
+// and shows the pictures in HELP_PICS, one by one, so a child who can't read
+// still gets it. These lines can be recorded in Grabar too ("Cómo jugar").
+const HELP = {
+  id: "ayuda", name: "Cómo jugar", emoji: "❓",
+  lines: {
+    explore: "Escucha al animal. Cuando te pregunte, toca esa parte del animal. ¡Así ganas una estampa!",
+    memory: "Voltea dos cartas. Si son iguales, ¡es una pareja! Encuentren todas las parejas.",
+    eco: "Escucha a papá. Toca el micrófono y repite lo que dijo. Luego oyes a papá y tu voz.",
+    who: "Escucha la voz. ¿Es papá, tu hermano o la compu? Toca quién habla.",
+  },
+};
+const HELP_PICS = {
+  explore: ["👂", "👆", "⭐"],
+  memory: ["🃏", "🃏", "💚", "⭐"],
+  eco: ["🧔", "🎤", "🔊"],
+  who: ["👂", "🧔 🧒 🤖", "👆"],
+};
+
 const LINE_LABELS = {
   name: "Nombre",
   sound: "Sonido",
@@ -147,6 +166,10 @@ const LINE_LABELS = {
   ecoWin: "Eco: terminaron",
   whoAsk: "¿Quién habla?: al empezar",
   whoEmpty: "¿Quién habla?: nadie ha grabado",
+  explore: "Animales",
+  memory: "Memoria",
+  eco: "Eco",
+  who: "¿Quién habla?",
 };
 
 // Start with this many animals open; every N new stickers opens the next one.

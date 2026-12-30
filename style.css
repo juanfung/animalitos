@@ -147,3 +147,16 @@ body.show-words .words { display: block; }
 @keyframes pulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.06) } }
 @keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(214,69,69,.6) } 100% { box-shadow: 0 0 0 26px rgba(214,69,69,0) } }
 @keyframes fly { from { transform: translate(-50%,-50%) scale(.4); opacity: 1 } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2); opacity: 0 } }
+
+/* Cómo jugar (help.js) */
+.help-btn { font-size: 30px; }
+.help { position: fixed; inset: 0; z-index: 10; background: rgba(253, 246, 232, .97); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 20px; }
+.help-rows { display: flex; flex-direction: column; gap: 22px; }
+.help-row { display: flex; justify-content: center; align-items: center; gap: 14px; background: #fff; border-radius: 28px; padding: 14px 20px; box-shadow: 0 5px 0 #e6d9bf; }
+.help-pic { font-size: 56px; opacity: 0; animation: help-in .5s forwards; }
+.help-pic + .help-pic::before { content: "→"; font-size: 30px; color: #b9ab8f; margin-right: 14px; vertical-align: middle; }
+.help-close { font-size: 26px; color: #b9ab8f; margin: 0; }
+@keyframes help-in { from { opacity: 0; transform: scale(.5) } to { opacity: 1; transform: scale(1) } }
+@media (prefers-reduced-motion: reduce) { .help-pic { animation: none; opacity: 1; } }
+.help-text h3 { font-size: 17px; margin: 18px 0 4px; }
+.help-text p { font-size: 15px; line-height: 1.45; margin: 4px 0; }

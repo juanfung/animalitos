@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#2f9e6e">
   <title>Animalitos</title>
-  <meta name="claude:search" content="A small Spanish-practice game for young children with ten flat-style animal drawings. Kids hear each animal's name and a fact, tap the part a question asks about, collect stickers, and play a memory card game. Similar to a picture-card or flashcard app for preschoolers.">
+  <meta name="claude:search" content="A small Spanish-practice game for young children with ten flat-style animal drawings. Kids hear each animal's name and a fact, tap the part a question asks about, collect stickers, play a memory card game and a record-and-repeat voice game. A help button on each game explains how to play with big pictures and a spoken line. Similar to a picture-card or flashcard app for preschoolers.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -34,7 +34,10 @@
     <header class="bar">
       <button id="btn-home" class="icon-btn big" aria-label="Inicio">🏠</button>
       <div id="steps" class="steps"></div>
-      <button id="btn-replay" class="icon-btn big" aria-label="Otra vez">🔁</button>
+      <div class="row gap-s">
+        <button id="btn-replay" class="icon-btn big" aria-label="Otra vez">🔁</button>
+        <button id="btn-help-round" class="icon-btn big help-btn" aria-label="Cómo jugar">❓</button>
+      </div>
     </header>
     <div id="stage" class="stage">
       <div id="step-icon" class="step-icon"></div>
@@ -53,6 +56,7 @@
       <button id="btn-mem-home" class="icon-btn big" aria-label="Inicio">🏠</button>
       <div id="mem-score" class="mem-score"></div>
       <div id="mem-turn" class="turn-badge hidden"></div>
+      <button id="btn-help-mem" class="icon-btn big help-btn" aria-label="Cómo jugar">❓</button>
     </header>
     <div id="mem-body" class="mem-body">
       <div id="mem-levels" class="mem-levels">
@@ -72,6 +76,7 @@
       <button id="btn-eco-home" class="icon-btn big" aria-label="Inicio">🏠</button>
       <div id="eco-score" class="mem-score"></div>
       <div id="eco-turn" class="turn-badge hidden"></div>
+      <button id="btn-help-eco" class="icon-btn big help-btn" aria-label="Cómo jugar">❓</button>
     </header>
     <div class="mem-body">
       <div id="eco-menu" class="mem-levels">
@@ -111,6 +116,13 @@
     <div id="book-grid" class="book-grid"></div>
   </section>
 
+  <!-- Cómo jugar: pictures and a spoken line (help.js). Tap to close. -->
+  <div id="help" class="help hidden" role="dialog" aria-label="Cómo jugar">
+    <div id="help-rows" class="help-rows"></div>
+    <p id="help-words" class="words"></p>
+    <p class="help-close">✖</p>
+  </div>
+
   <!-- Parent area -->
   <section id="parent" class="screen parent" aria-label="Papás">
     <header class="pbar">
@@ -119,6 +131,7 @@
         <button data-tab="rec" class="tab active">Grabar</button>
         <button data-tab="stars" class="tab">Estrellas</button>
         <button data-tab="settings" class="tab">Ajustes</button>
+        <button data-tab="help" class="tab">Ayuda</button>
       </nav>
     </header>
 
@@ -175,7 +188,30 @@
         <button id="btn-install" class="text-btn hidden">Instalar en este teléfono</button>
         <button id="btn-reset" class="text-btn danger">Borrar estampas y estrellas</button>
       </div>
-      <p class="hint small">Animalitos, prototipo 0.3</p>
+      <p class="hint small">Animalitos, prototipo 0.4</p>
+    </div>
+
+    <div id="tab-help" class="tab-body help-text">
+      <p class="hint">Cada juego tiene un botón <b>❓</b> arriba. Lo dice en voz alta con dibujos, para que lo entiendan sin leer. La primera vez que abren un juego, se pone solo. Puedes grabar esas frases con tu voz en Grabar, en “❓ Cómo jugar”.</p>
+
+      <h3>🐶 Animales (en la pantalla de inicio)</h3>
+      <p>Tocan un animal. Oyen su nombre y su sonido, luego un dato. Después la app pregunta por una parte del animal (la cola, los bigotes) y tienen que tocar esa parte. Si tocan otra, dice “¡Casi!” y a la segunda falla la parte brilla. Ganan una estampa y una misión para hacer fuera de la pantalla. <b>▶</b> pasa al siguiente paso y <b>🔁</b> lo repite.</p>
+      <p>Empiezan con 2 animales. Cada 2 estampas se abre otro (las estrellitas arriba cuentan cuánto falta).</p>
+
+      <h3>🃏 Memoria</h3>
+      <p>Dos niveles. Los dos perros: 4 parejas de dibujo con dibujo, para el más chico. El perro con “Aa”: 6 parejas de dibujo con palabra, para el más grande. Al voltear una carta dice el nombre del animal. Si hay turnos, el turno pasa cuando no encuentran pareja. Juntos ganan una estampa al encontrar todas.</p>
+
+      <h3>🎤 Eco</h3>
+      <p>Oyen tu frase, tocan el micrófono grande, la repiten y tocan <b>■</b>. Luego oyen tu voz y la suya. El primer botón usa el nombre (“¡Es un perro!”), el que tiene “Aa” usa el sonido (“El perro hace guau, guau.”). Tres animales ganan una estampa. Sus grabaciones se quedan en el teléfono y las puedes borrar en Grabar.</p>
+
+      <h3>🧔❓ ¿Quién habla?</h3>
+      <p>Está en la pantalla de Eco. Suena una voz (la tuya, la de un hermano o la de la compu 🤖) y tocan quién es. Necesita al menos una grabación de Eco o de Grabar. Cinco aciertos ganan una estampa.</p>
+
+      <h3>📒 Libro de estampas</h3>
+      <p>Muestra las estampas y las estrellas de las misiones. Al tocar una estampa dice el nombre del animal.</p>
+
+      <h3>⚙️ Para papá y mamá</h3>
+      <p>Mantén presionado el engrane 2 segundos para entrar aquí. <b>Grabar</b>: tu voz para cada frase (si no, la lee la compu). <b>Estrellas</b>: toca + ⭐ cuando hagan una misión. <b>Ajustes</b>: mostrar palabras, un dibujo para cada niño (así la app alterna los turnos), la voz y el registro de uso.</p>
     </div>
   </section>
 
@@ -184,5 +220,6 @@
   <script src="app.js"></script>
   <script src="memory.js"></script>
   <script src="eco.js"></script>
+  <script src="help.js"></script>
 </body>
 </html>

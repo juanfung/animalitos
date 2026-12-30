@@ -187,8 +187,8 @@ function show(id) {
   document.body.classList.toggle("show-words", !!settings.showWords);
   if (id === "home") renderHome();
   if (id === "book") renderBook();
-  if (id === "memory") showMemoryLevels();
-  if (id === "eco") showEcoMenu();
+  if (id === "memory") { showMemoryLevels(); firstHelp("memory"); }
+  if (id === "eco") { showEcoMenu(); firstHelp("eco"); }
 }
 
 function renderUnlockProgress(container) {
@@ -266,7 +266,9 @@ function startRound(a) {
   btn.style.background = a.color;
   logEvent("round_start", a.id);
   saveProgress();
-  runStep();
+  const first = firstHelp("explore");
+  if (first) first.then(() => { if (round) runStep(); });
+  else runStep();
 }
 
 function setDots() {
@@ -422,7 +424,7 @@ function holdToOpen(btn, ms, onOpen) {
 let recGroup = ANIMALS[0].id;
 let recorder = null;
 
-function groups() { return [...ANIMALS, GENERAL]; }
+function groups() { return [...ANIMALS, GENERAL, HELP]; }
 
 async function renderRec() {
   const keys = await clips.keys();
