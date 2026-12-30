@@ -1,6 +1,6 @@
 # Animalitos
 
-A small family web app for practicing Spanish with animals. Prototype 0.2.
+A small family web app for practicing Spanish with animals. Prototype 0.3.
 
 Plain HTML, CSS and JavaScript, no build step. Progress and voice recordings stay on the device.
 
@@ -15,6 +15,16 @@ Plain HTML, CSS and JavaScript, no build step. Progress and voice recordings sta
 ## Memoria
 
 Tap 🃏 for the memory card game. The left button is the easy level (4 pairs, picture and picture), the right one the harder level (6 pairs, picture and word). Flipping a card says the name. A miss passes the turn when turn avatars are set; finding every pair earns a sticker.
+
+## Eco
+
+Tap 🎤 for the voice game. The child hears papá's line, taps the big 🎤 and says it back, then hears papá and himself one after the other. 🔁 tries again, ▶ goes to the next animal. Three animals earn a sticker. When turn avatars are set, the turn passes after each animal.
+
+- **Easy** (🎤 and one animal): the name line, like "¡Es un perro!".
+- **Hard** (🎤, animal and Aa): the sound line, like "El perro hace guau, guau."
+- **¿Quién habla?** (🧔❓): a voice plays, papá's, a brother's or the phone's own (🤖), and they tap who it is. Five right answers earn a sticker. It needs at least one recording first.
+
+The boys' recordings stay on the phone with papá's. Grabar shows how many there are and can delete them, and the backup file includes them.
 
 ## Parent area
 
@@ -41,5 +51,6 @@ Open the GitHub Pages address in Chrome, then menu ⋮ > **Add to home screen** 
 - `content.js`: the animals and every line.
 - `art.js`: the flat drawings, each with an invisible tap zone (`hit`) for its question.
 - `memory.js`: the memory card game.
+- `eco.js`: Eco and ¿Quién habla?.
 - `app.js`, `style.css`, `index.html`: the rest of the app.
 - `sw.js`: offline cache. Bump `VERSION` after changing files.

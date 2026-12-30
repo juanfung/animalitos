@@ -172,7 +172,7 @@ const speaker = (() => {
     return my === token;
   }
 
-  return { say, sayAll, stop, spanishVoices, pickVoice, playBlob };
+  return { say, sayAll, stop, spanishVoices, pickVoice, playBlob, tts };
 })();
 
 if ("speechSynthesis" in window) {
@@ -188,6 +188,7 @@ function show(id) {
   if (id === "home") renderHome();
   if (id === "book") renderBook();
   if (id === "memory") showMemoryLevels();
+  if (id === "eco") showEcoMenu();
 }
 
 function renderUnlockProgress(container) {
@@ -428,6 +429,14 @@ async function renderRec() {
   const total = groups().reduce((n, g) => n + Object.keys(g.lines).length, 0);
   const mine = groups().reduce((n, g) => n + Object.keys(g.lines).filter((k) => keys.has(clipKey(g.id, k))).length, 0);
   $("rec-count").textContent = `Grabadas: ${mine} de ${total}`;
+  const ecoKeys = [...keys].filter(isEcoKey);
+  $("eco-count").textContent = `Voces de los niños en Eco: ${ecoKeys.length}`;
+  $("btn-del-eco").classList.toggle("hidden", !ecoKeys.length);
+  $("btn-del-eco").onclick = async () => {
+    if (!confirm("¿Borrar todas las grabaciones de los niños en Eco? Las tuyas se quedan.")) return;
+    for (const k of ecoKeys) await clips.del(k);
+    renderRec();
+  };
 
   const chips = $("rec-chips");
   chips.innerHTML = "";
@@ -550,7 +559,7 @@ async function importClips(file) {
     const valid = new Set(groups().flatMap((g) => Object.keys(g.lines).map((k) => clipKey(g.id, k))));
     let n = 0;
     for (const [k, v] of Object.entries(data.clips)) {
-      if (!valid.has(k) || typeof v.data !== "string") continue;
+      if (!(valid.has(k) || isEcoKey(k)) || typeof v.data !== "string") continue;
       const bytes = Uint8Array.from(atob(v.data), (c) => c.charCodeAt(0));
       await clips.put(k, new Blob([bytes], { type: String(v.type || "audio/webm") }));
       n++;
@@ -659,6 +668,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 
 $("btn-book").onclick = () => show("book");
 $("btn-memory").onclick = () => show("memory");
+$("btn-eco").onclick = () => show("eco");
 $("btn-book-home").onclick = () => show("home");
 $("btn-home").onclick = () => { round = null; show("home"); };
 $("btn-replay").onclick = () => { if (round) runStep(); };

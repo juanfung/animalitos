@@ -18,6 +18,7 @@
       <div class="row gap-s">
         <button id="btn-book" class="icon-btn big" aria-label="Libro de estampas">📒</button>
         <button id="btn-memory" class="icon-btn big" aria-label="Memoria">🃏</button>
+        <button id="btn-eco" class="icon-btn big" aria-label="Eco">🎤</button>
       </div>
       <div id="unlock-progress" class="unlock-progress" aria-label="Para el próximo animal"></div>
       <button id="btn-gear" class="icon-btn gear" aria-label="Papás (mantén presionado)">
@@ -65,6 +66,41 @@
     </div>
   </section>
 
+  <!-- Eco: record after papá, and ¿Quién habla? (eco.js) -->
+  <section id="eco" class="screen" aria-label="Eco">
+    <header class="bar">
+      <button id="btn-eco-home" class="icon-btn big" aria-label="Inicio">🏠</button>
+      <div id="eco-score" class="mem-score"></div>
+      <div id="eco-turn" class="turn-badge hidden"></div>
+    </header>
+    <div class="mem-body">
+      <div id="eco-menu" class="mem-levels">
+        <button id="btn-eco-easy" class="level-btn" aria-label="Eco fácil"></button>
+        <button id="btn-eco-hard" class="level-btn" aria-label="Eco difícil"></button>
+        <button id="btn-eco-who" class="level-btn" aria-label="¿Quién habla?"></button>
+      </div>
+      <div id="eco-play" class="eco-play hidden">
+        <div id="eco-who-talks" class="eco-who-talks"></div>
+        <div id="eco-animal" class="animal eco-animal"></div>
+        <p id="eco-words" class="words"></p>
+        <div class="foot">
+          <button id="btn-eco-mic" class="eco-mic hidden" aria-label="Grabar">🎤</button>
+          <div id="eco-after" class="row gap-l hidden">
+            <button id="btn-eco-retry" class="icon-btn big" aria-label="Otra vez">🔁</button>
+            <button id="btn-eco-next" class="next-btn" aria-label="Siguiente">▶</button>
+          </div>
+        </div>
+      </div>
+      <div id="eco-who" class="eco-play hidden">
+        <button id="btn-who-replay" class="eco-mic listen" aria-label="Escuchar otra vez">👂</button>
+        <div id="who-choices" class="who-choices"></div>
+      </div>
+      <div id="eco-again" class="foot hidden">
+        <button id="btn-eco-again" class="next-btn" aria-label="Otra vez">🔁</button>
+      </div>
+    </div>
+  </section>
+
   <!-- Shared sticker book -->
   <section id="book" class="screen" aria-label="Libro de estampas">
     <header class="bar">
@@ -89,6 +125,8 @@
     <div id="tab-rec" class="tab-body active">
       <p class="hint">Elige un animal, toca <b>● Grabar</b>, di la frase y toca <b>■ Parar</b>. La app usa tu voz desde ese momento. Las frases sin grabar las lee la voz de la compu.</p>
       <p id="rec-count" class="hint strong"></p>
+      <p class="row gap"><span id="eco-count" class="hint"></span>
+        <button id="btn-del-eco" class="text-btn danger hidden">Borrar las voces de Eco</button></p>
       <div id="rec-chips" class="chips"></div>
       <div id="rec-list" class="rec-list"></div>
       <div class="row gap">
@@ -137,7 +175,7 @@
         <button id="btn-install" class="text-btn hidden">Instalar en este teléfono</button>
         <button id="btn-reset" class="text-btn danger">Borrar estampas y estrellas</button>
       </div>
-      <p class="hint small">Animalitos, prototipo 0.2.1</p>
+      <p class="hint small">Animalitos, prototipo 0.3</p>
     </div>
   </section>
 
@@ -145,5 +183,6 @@
   <script src="art.js"></script>
   <script src="app.js"></script>
   <script src="memory.js"></script>
+  <script src="eco.js"></script>
 </body>
 </html>

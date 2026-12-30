@@ -121,6 +121,11 @@ const GENERAL = {
     turn: "Te toca a ti.",
     almost: "¡Casi! Busca otra vez.",
     memoryWin: "¡Encontraste todas las parejas!",
+    ecoIntro: "Escucha a papá y repite.",
+    ecoYou: "¡Ahora tú!",
+    ecoWin: "¡Qué bien hablas español!",
+    whoAsk: "¿Quién habla?",
+    whoEmpty: "Primero jueguen a Eco para grabar sus voces.",
   },
 };
 
@@ -137,6 +142,11 @@ const LINE_LABELS = {
   turn: "Turno",
   almost: "Casi (toque fuera)",
   memoryWin: "Memoria: ganaron",
+  ecoIntro: "Eco: al empezar",
+  ecoYou: "Eco: te toca hablar",
+  ecoWin: "Eco: terminaron",
+  whoAsk: "¿Quién habla?: al empezar",
+  whoEmpty: "¿Quién habla?: nadie ha grabado",
 };
 
 // Start with this many animals open; every N new stickers opens the next one.
