@@ -1,4 +1,5 @@
-// Content for the first 10 animals, taken from first-10-animals.md.
+// Content for the 10 animals (first from first-10-animals.md; on Dec 31
+// papá swapped the frog for a bat and the elephant for a snake).
 // Each animal has the lines the app plays: five for a round, and two
 // riddle clues for ¿Quién soy? (the second clue is the easier one). Any line can be recorded in the
 // parent screen; until it is, the phone's Spanish voice reads the text.
@@ -45,15 +46,15 @@ const ANIMALS = [
     },
   },
   {
-    id: "rana", name: "la rana", emoji: "🐸", color: "#a8dc8c",
+    id: "murcielago", name: "el murciélago", emoji: "🦇", color: "#9fb7d9",
     lines: {
-      name: "¡Es una rana!",
-      sound: "La rana hace croac.",
-      fact: "Primero, la rana es un renacuajo que nada.",
-      ask: "¿Dónde están las patas?",
-      mission: "Salta como rana tres veces y di croac.",
-      riddle1: "Vivo cerca del agua y salto muy alto.",
-      riddle2: "Hago croac.",
+      name: "¡Es un murciélago!",
+      sound: "El murciélago chilla: ¡iii, iii!",
+      fact: "El murciélago duerme de cabeza, colgado de las patas.",
+      ask: "¿Dónde están las alas?",
+      mission: "Abre los brazos como alas y vuela por la casa como murciélago.",
+      riddle1: "Duermo colgado de cabeza, con las patas para arriba.",
+      riddle2: "Tengo alas, pero no soy pájaro.",
     },
   },
   {
@@ -65,7 +66,7 @@ const ANIMALS = [
       fact: "El búho puede girar la cabeza muy, muy lejos.",
       ask: "¿Dónde están los ojos grandes?",
       mission: "Antes de dormir, di: buenas noches, búho.",
-      riddle1: "Duermo de día y salgo de noche.",
+      riddle1: "Tengo ojos muy grandes y puedo girar la cabeza.",
       riddle2: "Hago uh, uh.",
     },
   },
@@ -82,15 +83,15 @@ const ANIMALS = [
     },
   },
   {
-    id: "elefante", name: "el elefante", emoji: "🐘", color: "#b8c7d6",
+    id: "serpiente", name: "la serpiente", emoji: "🐍", color: "#cfe39a",
     lines: {
-      name: "¡Es un elefante!",
-      sound: "El elefante tiene una trompa larga.",
-      fact: "El elefante toma agua con la trompa y se la echa a la boca.",
-      ask: "¿Dónde está la trompa?",
-      mission: "Haz una trompa con tu brazo y pídele agua a mamá en español.",
-      riddle1: "Soy muy grande y tengo orejas enormes.",
-      riddle2: "Tengo una trompa larga.",
+      name: "¡Es una serpiente!",
+      sound: "La serpiente hace sss, sss.",
+      fact: "La serpiente no tiene patas: se arrastra por el suelo.",
+      ask: "¿Dónde está la lengua?",
+      mission: "Arrástrate por el piso como serpiente y di: sss, sss.",
+      riddle1: "No tengo patas y me arrastro por el suelo.",
+      riddle2: "Hago sss, sss.",
     },
   },
   {

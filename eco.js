@@ -197,7 +197,7 @@ async function voicePool() {
   }));
   keys.filter(isEcoKey).forEach((k) => {
     const [, slot, animal] = k.split(":");
-    add(kidEmoji(slot), { key: k, animal });
+    if (byId[animal]) add(kidEmoji(slot), { key: k, animal }); // skip swapped-out animals
   });
   return pool;
 }

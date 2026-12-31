@@ -32,6 +32,19 @@ function saveJSON(key, value) {
 let progress = loadJSON("progress", { stickers: {}, stars: [], log: [], turn: 0, seen: [] });
 let settings = loadJSON("settings", { showWords: false, kids: ["", ""], names: ["", ""], voiceURI: "", rate: 0.9 });
 const saveProgress = () => saveJSON("progress", progress);
+
+// Animals papá swapped out (Dec 31): their stickers, stars and "seen" marks
+// move to the new animal in the same place. Old recordings just go unused.
+const SWAPPED = { rana: "murcielago", elefante: "serpiente" };
+Object.entries(SWAPPED).forEach(([from, to]) => {
+  if (progress.stickers[from]) {
+    progress.stickers[to] = (progress.stickers[to] || 0) + progress.stickers[from];
+    delete progress.stickers[from];
+  }
+  progress.stars.forEach((x) => { if (x.animal === from) x.animal = to; });
+  progress.seen = progress.seen.map((id) => (id === from ? to : id));
+});
+saveProgress();
 const saveSettings = () => saveJSON("settings", settings);
 
 const totalStickers = () => Object.values(progress.stickers).reduce((a, b) => a + b, 0);

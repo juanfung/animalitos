@@ -77,24 +77,23 @@ const ART = {
     hit: `<ellipse cx="226" cy="180" rx="52" ry="84"/>`,
   },
 
-  rana: {
-    draw: `${SHADOW}
-      <path d="M90 250 Q50 252 56 220 Q64 194 102 214 Z" fill="#4E9A3E"/>
-      <path d="M210 250 Q250 252 244 220 Q236 194 198 214 Z" fill="#4E9A3E"/>
-      <ellipse cx="58" cy="260" rx="26" ry="9" fill="#4E9A3E"/>
-      <ellipse cx="242" cy="260" rx="26" ry="9" fill="#4E9A3E"/>
-      <ellipse cx="150" cy="205" rx="72" ry="58" fill="#6BBF59"/>
-      <ellipse cx="150" cy="222" rx="44" ry="34" fill="#D6EFB0"/>
-      <rect x="108" y="236" width="16" height="32" rx="8" fill="#6BBF59"/>
-      <rect x="176" y="236" width="16" height="32" rx="8" fill="#6BBF59"/>
-      <ellipse cx="108" cy="268" rx="20" ry="8" fill="#4E9A3E"/>
-      <ellipse cx="192" cy="268" rx="20" ry="8" fill="#4E9A3E"/>
-      <circle cx="116" cy="142" r="26" fill="#6BBF59"/><circle cx="184" cy="142" r="26" fill="#6BBF59"/>
-      <circle cx="116" cy="140" r="16" fill="#fff"/><circle cx="184" cy="140" r="16" fill="#fff"/>
-      <circle cx="118" cy="142" r="8" fill="#2B2118"/><circle cx="182" cy="142" r="8" fill="#2B2118"/>
-      <path d="M112 186 Q150 212 188 186" stroke="#2B2118" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <circle cx="102" cy="192" r="8" fill="#F2A0A0" opacity=".5"/><circle cx="198" cy="192" r="8" fill="#F2A0A0" opacity=".5"/>`,
-    hit: `<ellipse cx="68" cy="238" rx="48" ry="40"/><ellipse cx="232" cy="238" rx="48" ry="40"/><ellipse cx="150" cy="262" rx="76" ry="24"/>`,
+  murcielago: {
+    draw: `
+      <path d="M130 130 Q80 80 22 104 Q36 130 30 160 Q52 150 66 172 Q84 160 100 186 Q116 170 132 190 Z" fill="#4A4060"/>
+      <path d="M170 130 Q220 80 278 104 Q264 130 270 160 Q248 150 234 172 Q216 160 200 186 Q184 170 168 190 Z" fill="#4A4060"/>
+      <path d="M132 140 L40 110 M132 150 L62 166 M134 162 L100 184 M168 140 L260 110 M168 150 L238 166 M166 162 L200 184" stroke="#6E6386" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="150" cy="172" rx="38" ry="52" fill="#6E6386"/>
+      <ellipse cx="150" cy="186" rx="22" ry="32" fill="#9A8FB0"/>
+      <path d="M138 222 l-4 14 M146 224 l0 14 M154 224 l0 14 M162 222 l4 14" stroke="#4A4060" stroke-width="4" stroke-linecap="round"/>
+      <polygon points="112,96 104,44 138,80" fill="#6E6386"/><polygon points="116,86 111,58 131,78" fill="#E7A9C0"/>
+      <polygon points="188,96 196,44 162,80" fill="#6E6386"/><polygon points="184,86 189,58 169,78" fill="#E7A9C0"/>
+      <circle cx="150" cy="112" r="40" fill="#6E6386"/>
+      ${EYE(134, 108, 7)}${EYE(166, 108, 7)}
+      <ellipse cx="150" cy="122" rx="6" ry="4" fill="#2B2118"/>
+      <path d="M136 132 Q150 144 164 132" stroke="#2B2118" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <polygon points="140,135 145,136 142,144" fill="#fff"/><polygon points="155,136 160,135 158,144" fill="#fff"/>
+      <circle cx="124" cy="124" r="7" fill="#E7A9C0" opacity=".5"/><circle cx="176" cy="124" r="7" fill="#E7A9C0" opacity=".5"/>`,
+    hit: `<ellipse cx="70" cy="142" rx="62" ry="50"/><ellipse cx="230" cy="142" rx="62" ry="50"/>`,
   },
 
   buho: {
@@ -137,22 +136,24 @@ const ART = {
     hit: `<path fill-rule="evenodd" d="M46 112 a104 104 0 1 0 208 0 a104 104 0 1 0 -208 0 Z M100 114 a50 50 0 1 1 100 0 a50 50 0 1 1 -100 0 Z"/>`,
   },
 
-  elefante: {
+  serpiente: {
     draw: `${SHADOW}
-      <ellipse cx="172" cy="188" rx="84" ry="62" fill="#A3B1BF"/>
-      <rect x="114" y="216" width="30" height="58" rx="12" fill="#A3B1BF"/>
-      <rect x="152" y="220" width="30" height="54" rx="12" fill="#95A3B2"/>
-      <rect x="194" y="220" width="30" height="54" rx="12" fill="#95A3B2"/>
-      <rect x="226" y="216" width="30" height="58" rx="12" fill="#A3B1BF"/>
-      <path d="M254 176 Q270 198 262 222" stroke="#8796A6" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <circle cx="104" cy="150" r="48" fill="#A3B1BF"/>
-      <path d="M80 160 Q56 198 64 238 Q68 254 84 250" stroke="#A3B1BF" stroke-width="26" fill="none" stroke-linecap="round"/>
-      <ellipse cx="134" cy="148" rx="34" ry="44" fill="#8796A6"/>
-      <ellipse cx="136" cy="150" rx="22" ry="30" fill="#F2C4CF"/>
-      ${EYE(96, 136, 6)}
-      <path d="M90 174 Q98 188 112 186" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <circle cx="112" cy="164" r="7" fill="#F2A0A0" opacity=".5"/>`,
-    hit: `<ellipse cx="70" cy="208" rx="42" ry="62"/>`,
+      <ellipse cx="150" cy="250" rx="94" ry="26" fill="#4E9A3E"/>
+      <ellipse cx="150" cy="244" rx="88" ry="22" fill="#6BBF59"/>
+      <ellipse cx="150" cy="220" rx="72" ry="22" fill="#4E9A3E"/>
+      <ellipse cx="150" cy="214" rx="66" ry="18" fill="#7CCB63"/>
+      <ellipse cx="156" cy="192" rx="50" ry="18" fill="#4E9A3E"/>
+      <ellipse cx="156" cy="187" rx="44" ry="14" fill="#6BBF59"/>
+      <circle cx="96" cy="246" r="6" fill="#F2C14E"/><circle cx="150" cy="252" r="6" fill="#F2C14E"/><circle cx="204" cy="246" r="6" fill="#F2C14E"/>
+      <circle cx="116" cy="216" r="5" fill="#F2C14E"/><circle cx="184" cy="216" r="5" fill="#F2C14E"/>
+      <path d="M186 188 Q214 150 180 118 Q160 100 150 84" stroke="#6BBF59" stroke-width="30" fill="none" stroke-linecap="round"/>
+      <path d="M186 188 Q214 150 180 118 Q160 100 150 84" stroke="#D6EFB0" stroke-width="8" fill="none" stroke-linecap="round" opacity=".7"/>
+      <ellipse cx="136" cy="74" rx="38" ry="28" fill="#6BBF59"/>
+      ${EYE(124, 64, 6.5)}${EYE(150, 62, 6.5)}
+      <path d="M112 86 Q122 92 132 86" stroke="#2B2118" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="112" cy="76" r="6" fill="#F2A0A0" opacity=".5"/>
+      <path d="M102 84 L80 88 M80 88 L68 80 M80 88 L68 96" stroke="#D64545" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    hit: `<circle cx="80" cy="88" r="44"/>`,
   },
 
   mono: {
