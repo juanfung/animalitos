@@ -31,7 +31,8 @@ function showHelp(keys) {
   keys.forEach((k) => {
     const row = el("div", "help-row");
     HELP_PICS[k].forEach((pic) => {
-      const p = el("span", "help-pic", pic);
+      const p = el("span", "help-pic");
+      p.innerHTML = pic.replace("🧔", papaSvg()); // pictures come from content.js
       p.style.animationDelay = n++ * 0.8 + "s"; // one picture at a time
       row.append(p);
     });

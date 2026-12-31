@@ -174,7 +174,7 @@ async function playStory() {
   let gi = 0;
   $("story-words").textContent = game.s.parts.map((p) => (isGap(p) ? game.gaps[gi++].pick.word : p)).join(" ");
 
-  const talking = (emoji) => { $("story-who-talks").textContent = emoji; };
+  const talking = (emoji) => setFace($("story-who-talks"), emoji);
   talking(PAPA);
   if (!(await speaker.say("general", "storyListen", GENERAL.lines.storyListen)) || !still()) return;
   let n = 0;

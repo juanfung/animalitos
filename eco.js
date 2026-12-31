@@ -92,8 +92,14 @@ function setEcoButtons(mode) {
   $("eco-after").classList.toggle("hidden", mode !== "after");
 }
 
+// Shows who is talking: papá's drawn face, or an emoji for anyone else.
+function setFace(elm, who) {
+  if (who === PAPA) elm.innerHTML = papaSvg();
+  else elm.textContent = who || "";
+}
+
 function showSpeaker(emoji) {
-  $("eco-who-talks").textContent = emoji || "";
+  setFace($("eco-who-talks"), emoji);
 }
 
 // again: the 🔁 button, so skip the opening lines.
@@ -228,7 +234,9 @@ function renderWho() {
   const box = $("who-choices");
   box.innerHTML = "";
   Object.keys(eco.pool).forEach((who) => {
-    const b = el("button", "who-btn", who);
+    const b = el("button", "who-btn");
+    setFace(b, who);
+    b.setAttribute("aria-label", who === PAPA ? "papá" : who);
     b.onclick = () => whoAnswer(who, b);
     box.append(b);
   });
@@ -286,7 +294,7 @@ async function whoAnswer(who, btn) {
 
 $("btn-eco-easy").innerHTML = '<span class="mic">🎤</span>' + animalSvg("perro", false);
 $("btn-eco-hard").innerHTML = '<span class="mic">🎤</span>' + animalSvg("perro", false) + '<span class="aa">Aa</span>';
-$("btn-eco-who").innerHTML = `<span class="who-q">${PAPA}❓</span>`;
+$("btn-eco-who").innerHTML = `<span class="who-q">${papaSvg()}❓</span>`;
 
 $("btn-eco-easy").onclick = () => startEco("easy");
 $("btn-eco-hard").onclick = () => startEco("hard");

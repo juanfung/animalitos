@@ -182,3 +182,10 @@ body.show-words .words { display: block; }
 .riddle-herd .story-pic { width: 76px; height: 76px; }
 .riddle-num { font-size: 52px; font-weight: 800; color: #2f6e52; }
 .chip-title { width: 100%; margin: 6px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #777; }
+
+/* Papá's drawn face (art.js), wherever the app shows who is talking */
+.art.face { display: inline-block; vertical-align: middle; }
+.eco-who-talks .face { width: 64px; height: 64px; }
+.who-btn .face { width: 86%; height: 86%; }
+.who-q .face { width: 72px; height: 72px; }
+.help-pic .face { width: 60px; height: 60px; }

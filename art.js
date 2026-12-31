@@ -214,6 +214,28 @@ const ART = {
   },
 };
 
+// Papá's face, drawn from his photo: short, wavy dark hair swept back with
+// a little gray, black rectangular glasses, no beard. It stands in
+// for him wherever the app shows who is talking.
+const PAPA_FACE = `
+  <path d="M58 300 Q66 238 150 230 Q234 238 242 300 Z" fill="#F4F4F2"/>
+  <path d="M124 232 Q150 250 176 232" stroke="#E1E1DC" stroke-width="6" fill="none"/>
+  <rect x="128" y="186" width="44" height="50" rx="16" fill="#C98E5E"/>
+  <ellipse cx="86" cy="142" rx="14" ry="22" fill="#D39B6A"/><ellipse cx="214" cy="142" rx="14" ry="22" fill="#D39B6A"/>
+  <ellipse cx="150" cy="134" rx="64" ry="80" fill="#D9A577"/>
+  <path d="M94 160 Q98 216 150 216 Q202 216 206 160 Q192 200 150 202 Q108 200 94 160 Z" fill="#B98A63" opacity=".35"/>
+  <path d="M84 132 Q72 78 100 58 Q114 40 138 44 Q154 30 174 40 Q200 38 210 62 Q224 88 216 128 Q210 98 194 90 Q166 76 130 82 Q104 88 92 120 Z" fill="#2B2622"/>
+  <path d="M104 66 Q118 54 132 64 Q146 50 162 62 Q178 50 194 64" stroke="#5A5652" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M114 80 Q128 70 142 78 Q158 66 176 78" stroke="#7A7672" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+  <path d="M102 112 Q118 104 136 109 M164 109 Q182 104 198 112" stroke="#2B2622" stroke-width="5" fill="none" stroke-linecap="round"/>
+  ${EYE(121, 137, 5)}${EYE(179, 137, 5)}
+  <rect x="102" y="123" width="38" height="29" rx="7" fill="#fff" fill-opacity=".18" stroke="#1A1A1A" stroke-width="6"/>
+  <rect x="160" y="123" width="38" height="29" rx="7" fill="#fff" fill-opacity=".18" stroke="#1A1A1A" stroke-width="6"/>
+  <path d="M140 133 L160 133 M102 129 L82 127 M198 129 L218 127" stroke="#1A1A1A" stroke-width="5" stroke-linecap="round"/>
+  <path d="M150 146 Q144 168 150 172 Q156 172 160 168" stroke="#B47F53" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M128 188 Q150 200 172 186" stroke="#8C4F3A" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+const papaSvg = () => `<svg class="art face" viewBox="0 0 300 300" aria-label="papá">${PAPA_FACE}</svg>`;
+
 // The full <svg> for one animal. withHits adds the invisible tap zones.
 function animalSvg(id, withHits = true) {
   const a = ART[id];
