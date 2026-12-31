@@ -214,26 +214,22 @@ const ART = {
   },
 };
 
-// Papá's face, drawn from his photo: short, wavy dark hair swept back with
-// a little gray, black rectangular glasses, no beard. It stands in
-// for him wherever the app shows who is talking.
+// Papá's face, emoji style: a face with straight sides and a squarish jaw with his short wavy dark hair
+// (a little gray at the sides), thick black rectangular glasses and a big smile.
 const PAPA_FACE = `
-  <path d="M58 300 Q66 238 150 230 Q234 238 242 300 Z" fill="#F4F4F2"/>
-  <path d="M124 232 Q150 250 176 232" stroke="#E1E1DC" stroke-width="6" fill="none"/>
-  <rect x="128" y="186" width="44" height="50" rx="16" fill="#C98E5E"/>
-  <ellipse cx="86" cy="142" rx="14" ry="22" fill="#D39B6A"/><ellipse cx="214" cy="142" rx="14" ry="22" fill="#D39B6A"/>
-  <ellipse cx="150" cy="134" rx="64" ry="80" fill="#D9A577"/>
-  <path d="M94 160 Q98 216 150 216 Q202 216 206 160 Q192 200 150 202 Q108 200 94 160 Z" fill="#B98A63" opacity=".35"/>
-  <path d="M84 132 Q72 78 100 58 Q114 40 138 44 Q154 30 174 40 Q200 38 210 62 Q224 88 216 128 Q210 98 194 90 Q166 76 130 82 Q104 88 92 120 Z" fill="#2B2622"/>
-  <path d="M104 66 Q118 54 132 64 Q146 50 162 62 Q178 50 194 64" stroke="#5A5652" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <path d="M114 80 Q128 70 142 78 Q158 66 176 78" stroke="#7A7672" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
-  <path d="M102 112 Q118 104 136 109 M164 109 Q182 104 198 112" stroke="#2B2622" stroke-width="5" fill="none" stroke-linecap="round"/>
-  ${EYE(121, 137, 5)}${EYE(179, 137, 5)}
-  <rect x="102" y="123" width="38" height="29" rx="7" fill="#fff" fill-opacity=".18" stroke="#1A1A1A" stroke-width="6"/>
-  <rect x="160" y="123" width="38" height="29" rx="7" fill="#fff" fill-opacity=".18" stroke="#1A1A1A" stroke-width="6"/>
-  <path d="M140 133 L160 133 M102 129 L82 127 M198 129 L218 127" stroke="#1A1A1A" stroke-width="5" stroke-linecap="round"/>
-  <path d="M150 146 Q144 168 150 172 Q156 172 160 168" stroke="#B47F53" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <path d="M128 188 Q150 200 172 186" stroke="#8C4F3A" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  <circle cx="66" cy="162" r="18" fill="#D39B6A"/><circle cx="234" cy="162" r="18" fill="#D39B6A"/>
+  <path d="M68 140 Q68 62 150 60 Q232 62 232 140 L230 196 Q226 240 150 246 Q74 240 70 196 Z" fill="#DCA878"/>
+  <path d="M64 150 Q58 78 114 58 Q150 44 190 56 Q242 74 236 150 Q230 112 208 100 Q182 88 160 96 Q134 84 106 96 Q84 106 76 134 Q68 132 64 150 Z" fill="#2B2622"/>
+  <path d="M66 132 Q68 146 70 154 L76 140 Z M234 132 Q232 146 230 154 L224 140 Z" fill="#8A8580"/>
+  <path d="M100 78 Q120 64 140 72 Q160 58 184 70" stroke="#4E4945" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <rect x="72" y="134" width="66" height="48" rx="10" fill="#fff" fill-opacity=".2" stroke="#1A1A1A" stroke-width="10"/>
+  <rect x="162" y="134" width="66" height="48" rx="10" fill="#fff" fill-opacity=".2" stroke="#1A1A1A" stroke-width="10"/>
+  <path d="M138 150 L162 150" stroke="#1A1A1A" stroke-width="9" stroke-linecap="round"/>
+  <ellipse cx="105" cy="158" rx="9" ry="11" fill="#2B2118"/><ellipse cx="195" cy="158" rx="9" ry="11" fill="#2B2118"/>
+  <circle cx="108" cy="154" r="3" fill="#fff"/><circle cx="198" cy="154" r="3" fill="#fff"/>
+  <circle cx="90" cy="204" r="12" fill="#E9877B" opacity=".35"/><circle cx="210" cy="204" r="12" fill="#E9877B" opacity=".35"/>
+  <path d="M108 206 Q150 246 192 206 Q150 224 108 206 Z" fill="#7A3B2E"/>
+  <path d="M122 216 Q150 230 178 216 Q150 222 122 216 Z" fill="#fff"/>`;
 const papaSvg = () => `<svg class="art face" viewBox="0 0 300 300" aria-label="papá">${PAPA_FACE}</svg>`;
 
 // The full <svg> for one animal. withHits adds the invisible tap zones.
