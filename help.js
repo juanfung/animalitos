@@ -13,6 +13,7 @@ function helpKeys(screenId) {
   if (screenId === "round") return ["explore"];
   if (screenId === "memory") return ["memory"];
   if (screenId === "story") return ["story"];
+  if (screenId === "riddle") return ["riddle"];
   if (screenId === "eco") {
     if (eco && eco.mode === "who") return ["who"];
     if (eco && eco.mode === "eco") return ["eco"];
@@ -77,6 +78,7 @@ async function onHelpButton(screenId) {
   if (screenId === "eco" && eco && eco.mode === "who" && eco.current) whoPlay();
   const gap = story && story.gaps[story.i];
   if (screenId === "story" && gap && !gap.pick) askGap();
+  if (screenId === "riddle" && riddle && riddle.phase !== "wait" && riddle.i < RIDDLES_PER_GAME) riddleReplay();
 }
 
 $("help").onclick = closeHelp;
@@ -85,3 +87,4 @@ $("btn-help-round").onclick = () => onHelpButton("round");
 $("btn-help-mem").onclick = () => onHelpButton("memory");
 $("btn-help-eco").onclick = () => onHelpButton("eco");
 $("btn-help-story").onclick = () => onHelpButton("story");
+$("btn-help-riddle").onclick = () => onHelpButton("riddle");

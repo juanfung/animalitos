@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#2f9e6e">
   <title>Animalitos</title>
-  <meta name="claude:search" content="A small Spanish-practice game for young children that opens on four big picture tiles, one per game with ten flat-style animal drawings. Kids hear each animal's name and a fact, tap the part a question asks about, collect stickers, play a memory card game and a record-and-repeat voice game, and a fill-in-the-blank story game like mad libs. A help button on each game explains how to play with big pictures and a spoken line. Similar to a picture-card or flashcard app for preschoolers.">
+  <meta name="claude:search" content="A small Spanish-practice game for young children that opens on big picture tiles, one per game with ten flat-style animal drawings. Kids hear each animal's name and a fact, tap the part a question asks about, collect stickers, play a memory card game and a record-and-repeat voice game, a fill-in-the-blank story game like mad libs, and animal riddles with counting. A help button on each game explains how to play with big pictures and a spoken line. Similar to a picture-card or flashcard app for preschoolers.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -28,6 +28,7 @@
       <button id="tile-memory" class="tile" style="background:#a8dc8c" aria-label="Memoria"><span class="tile-pic">🃏</span><span class="tile-name">Memoria</span></button>
       <button id="tile-eco" class="tile" style="background:#f7a8a0" aria-label="Eco"><span class="tile-pic">🎤</span><span class="tile-name">Eco</span></button>
       <button id="tile-story" class="tile" style="background:#b9a6d9" aria-label="Cuentos"><span class="tile-pic">📖</span><span class="tile-name">Cuentos</span></button>
+      <button id="tile-riddle" class="tile" style="background:#8fd6b4" aria-label="Adivinanzas"><span class="tile-pic">🤔</span><span class="tile-name">Adivinanzas</span></button>
     </div>
   </section>
 
@@ -150,6 +151,32 @@
     </div>
   </section>
 
+  <!-- ¿Quién soy?: animal riddles (riddle.js) -->
+  <section id="riddle" class="screen" aria-label="Adivinanzas">
+    <header class="bar">
+      <button id="btn-riddle-home" class="icon-btn big" aria-label="Inicio">🏠</button>
+      <div id="riddle-score" class="mem-score"></div>
+      <div id="riddle-turn" class="turn-badge hidden"></div>
+      <button id="btn-help-riddle" class="icon-btn big help-btn" aria-label="Cómo jugar">❓</button>
+    </header>
+    <div class="mem-body">
+      <div id="riddle-menu" class="mem-levels">
+        <button id="btn-riddle-easy" class="level-btn" aria-label="Adivinanzas fácil"></button>
+        <button id="btn-riddle-hard" class="level-btn" aria-label="Adivinanzas difícil"></button>
+      </div>
+      <div id="riddle-play" class="eco-play hidden">
+        <div id="riddle-q" class="eco-who-talks"></div>
+        <div id="riddle-choices" class="who-choices riddle-choices"></div>
+        <div class="foot">
+          <button id="btn-riddle-replay" class="eco-mic listen" aria-label="Escuchar otra vez">👂</button>
+        </div>
+      </div>
+      <div id="riddle-again" class="foot hidden">
+        <button id="btn-riddle-again" class="next-btn" aria-label="Otra vez">🔁</button>
+      </div>
+    </div>
+  </section>
+
   <!-- Shared sticker book -->
   <section id="book" class="screen" aria-label="Libro de estampas">
     <header class="bar">
@@ -232,7 +259,7 @@
         <button id="btn-install" class="text-btn hidden">Instalar en este teléfono</button>
         <button id="btn-reset" class="text-btn danger">Borrar estampas y estrellas</button>
       </div>
-      <p class="hint small">Animalitos, prototipo 0.6</p>
+      <p class="hint small">Animalitos, prototipo 0.7</p>
     </div>
 
     <div id="tab-help" class="tab-body help-text">
@@ -256,8 +283,12 @@
       <h3>📖 Cuentos</h3>
       <p>Un cuento con huecos, como los “mad libs”. Para cada hueco la app pregunta “¿Quién?”, “¿Dónde?” o “¿Qué comida?” y muestra tres dibujos. Tocan uno, tocan el micrófono y lo dicen (o <b>▶</b> para que lo diga la compu). Al final oyen el cuento entero: tu voz en las frases y la suya en los huecos. <b>🔁</b> lo repite. Cada cuento gana una estampa. Sus voces de los cuentos no se guardan. Tus frases de cada cuento están en Grabar.</p>
 
+      <h3>🤔 Adivinanzas</h3>
+      <p>Oyen una pista (“Hago guau, guau.”) y tocan el animal. Si se equivocan, oyen una pista más fácil, y a la segunda falla el animal correcto se mueve. <b>👂</b> repite las pistas. El fácil tiene 3 dibujos. El difícil (el de “123”) tiene 4 y, después de adivinar, cuentan cuántos animales hay y tocan el número. Cinco adivinanzas ganan una estampa.</p>
+
       <h3>📒 Libro de estampas</h3>
       <p>Muestra las estampas y las estrellas de las misiones. Al tocar una estampa dice el nombre del animal.</p>
+      <p><b>Grabar</b> está dividido en Animales, Juegos y Cuentos. Toca un botón de arriba para ver sus frases. Lo que no grabes lo lee la voz de la compu.</p>
 
       <h3>⚙️ Para papá y mamá</h3>
       <p>Mantén presionado el engrane 2 segundos para entrar aquí. <b>Grabar</b>: tu voz para cada frase (si no, la lee la compu). <b>Estrellas</b>: toca + ⭐ cuando hagan una misión. <b>Ajustes</b>: mostrar palabras, un dibujo para cada niño (así la app alterna los turnos), la voz y el registro de uso.</p>
@@ -270,6 +301,7 @@
   <script src="memory.js"></script>
   <script src="eco.js"></script>
   <script src="story.js"></script>
+  <script src="riddle.js"></script>
   <script src="help.js"></script>
 </body>
 </html>

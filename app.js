@@ -190,6 +190,7 @@ function show(id) {
   if (id === "memory") { showMemoryLevels(); firstHelp("memory"); }
   if (id === "eco") { showEcoMenu(); firstHelp("eco"); }
   if (id === "story") { showStoryMenu(); firstHelp("story"); }
+  if (id === "riddle") { showRiddleMenu(); firstHelp("riddle"); }
 }
 
 function renderUnlockProgress(container) {
@@ -425,7 +426,13 @@ function holdToOpen(btn, ms, onOpen) {
 let recGroup = ANIMALS[0].id;
 let recorder = null;
 
-function groups() { return [...ANIMALS, GENERAL, HELP, ...STORIES]; }
+// Everything papá can record, in the sections Grabar shows.
+const REC_SECTIONS = [
+  ["Animales", ANIMALS],
+  ["Juegos", [GENERAL, HELP, NUMBERS]],
+  ["Cuentos", [...STORIES, STORY_WORDS]],
+];
+function groups() { return REC_SECTIONS.flatMap(([, list]) => list); }
 
 async function renderRec() {
   const keys = await clips.keys();
@@ -443,13 +450,16 @@ async function renderRec() {
 
   const chips = $("rec-chips");
   chips.innerHTML = "";
-  groups().forEach((g) => {
-    const c = el("button", "chip" + (g.id === recGroup ? " active" : ""), (g.emoji ? g.emoji + " " : "") + g.name);
-    const n = Object.keys(g.lines).filter((k) => keys.has(clipKey(g.id, k))).length;
-    const all = Object.keys(g.lines).length;
-    c.append(el("span", "ok", n === all ? "✓" : `${n}/${all}`));
-    c.onclick = () => { recGroup = g.id; renderRec(); };
-    chips.append(c);
+  REC_SECTIONS.forEach(([title, list]) => {
+    chips.append(el("p", "chip-title", title));
+    list.forEach((g) => {
+      const c = el("button", "chip" + (g.id === recGroup ? " active" : ""), (g.emoji ? g.emoji + " " : "") + g.name);
+      const n = Object.keys(g.lines).filter((k) => keys.has(clipKey(g.id, k))).length;
+      const all = Object.keys(g.lines).length;
+      c.append(el("span", "ok", n === all ? "✓" : `${n}/${all}`));
+      c.onclick = () => { recGroup = g.id; renderRec(); };
+      chips.append(c);
+    });
   });
 
   const g = groups().find((x) => x.id === recGroup);
@@ -619,14 +629,15 @@ function fillVoiceList() {
 }
 
 function usageSummary() {
-  const days = (since) => new Set(progress.log
-    .filter((x) => x.event === "round_done" && new Date(x.t) >= since)
+  // A finished game of any kind counts: round_done, memory_done, eco_done, ...
+  const done = progress.log.filter((x) => x.event.endsWith("_done"));
+  const days = (since) => new Set(done
+    .filter((x) => new Date(x.t) >= since)
     .map((x) => new Date(x.t).toLocaleDateString())).size;
   const now = new Date();
   const d7 = new Date(now - 7 * 864e5), d14 = new Date(now - 14 * 864e5);
-  const rounds = progress.log.filter((x) => x.event === "round_done").length;
-  return `Días con al menos una ronda: ${days(d7)} en los últimos 7 días, ${days(d14)} en 14. ` +
-    `Rondas en total: ${rounds}. Estrellas: ${progress.stars.length}.`;
+  return `Días con al menos un juego terminado: ${days(d7)} en los últimos 7 días, ${days(d14)} en 14. ` +
+    `Juegos terminados: ${done.length}. Estrellas: ${progress.stars.length}.`;
 }
 
 function exportLog() {
@@ -684,6 +695,7 @@ $("tile-animals").onclick = (e) => openGame(e.currentTarget, "animals", "tileAni
 $("tile-memory").onclick = (e) => openGame(e.currentTarget, "memory", "tileMemory");
 $("tile-eco").onclick = (e) => openGame(e.currentTarget, "eco", "tileEco");
 $("tile-story").onclick = (e) => openGame(e.currentTarget, "story", "tileStory");
+$("tile-riddle").onclick = (e) => openGame(e.currentTarget, "riddle", "tileRiddle");
 
 $("btn-book").onclick = () => show("book");
 $("btn-book-home").onclick = () => show("home");

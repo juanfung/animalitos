@@ -1,5 +1,6 @@
 // Content for the first 10 animals, taken from first-10-animals.md.
-// Each animal has five lines the app plays. Any line can be recorded in the
+// Each animal has the lines the app plays: five for a round, and two
+// riddle clues for ¿Quién soy? (the second clue is the easier one). Any line can be recorded in the
 // parent screen; until it is, the phone's Spanish voice reads the text.
 //
 // The drawings and their tap zones are in art.js. color is the card's
@@ -15,6 +16,8 @@ const ANIMALS = [
       fact: "El perro mueve la cola cuando está contento.",
       ask: "¿Dónde está la cola del perro?",
       mission: "Camina en cuatro patas como un perro y dile a tu hermano: ¡guau, guau!",
+      riddle1: "Tengo cuatro patas y muevo la cola cuando estoy contento.",
+      riddle2: "Hago guau, guau.",
     },
   },
   {
@@ -25,6 +28,8 @@ const ANIMALS = [
       fact: "El gato usa sus bigotes para sentir lo que tiene cerca.",
       ask: "¿Dónde están los bigotes?",
       mission: "Haz como gato: estírate y di miau.",
+      riddle1: "Tengo bigotes largos y me gusta dormir al sol.",
+      riddle2: "Hago miau.",
     },
   },
   {
@@ -35,6 +40,8 @@ const ANIMALS = [
       fact: "La ardilla usa la cola como sombrilla.",
       ask: "¿Dónde está la cola peluda?",
       mission: "¿Cuántas ardillas vemos hoy? ¡Cuéntenlas en español!",
+      riddle1: "Vivo en los árboles y escondo nueces.",
+      riddle2: "Tengo una cola grande y peluda.",
     },
   },
   {
@@ -45,6 +52,8 @@ const ANIMALS = [
       fact: "Primero, la rana es un renacuajo que nada.",
       ask: "¿Dónde están las patas?",
       mission: "Salta como rana tres veces y di croac.",
+      riddle1: "Vivo cerca del agua y salto muy alto.",
+      riddle2: "Hago croac.",
     },
   },
   {
@@ -56,6 +65,8 @@ const ANIMALS = [
       fact: "El búho puede girar la cabeza muy, muy lejos.",
       ask: "¿Dónde están los ojos grandes?",
       mission: "Antes de dormir, di: buenas noches, búho.",
+      riddle1: "Duermo de día y salgo de noche.",
+      riddle2: "Hago uh, uh.",
     },
   },
   {
@@ -66,6 +77,8 @@ const ANIMALS = [
       fact: "El rugido del león se oye desde muy lejos.",
       ask: "¿Dónde está la melena?",
       mission: "Ruge como león para que papá se asuste.",
+      riddle1: "Tengo una melena grande alrededor de la cara.",
+      riddle2: "Rujo muy fuerte: ¡grrr!",
     },
   },
   {
@@ -76,6 +89,8 @@ const ANIMALS = [
       fact: "El elefante toma agua con la trompa y se la echa a la boca.",
       ask: "¿Dónde está la trompa?",
       mission: "Haz una trompa con tu brazo y pídele agua a mamá en español.",
+      riddle1: "Soy muy grande y tengo orejas enormes.",
+      riddle2: "Tengo una trompa larga.",
     },
   },
   {
@@ -86,6 +101,8 @@ const ANIMALS = [
       fact: "Los monos trepan los árboles.",
       ask: "¿Dónde está la cola?",
       mission: "Pregúntale a tu hermano: ¿quieres jugar a los monos?",
+      riddle1: "Me encanta trepar y comer plátanos.",
+      riddle2: "Hago u, u, a, a.",
     },
   },
   {
@@ -96,6 +113,8 @@ const ANIMALS = [
       fact: "El quetzal macho tiene una cola verde larguísima.",
       ask: "¿Dónde está la cola larga?",
       mission: "Cuando comamos aguacate, di: ¡como el quetzal!",
+      riddle1: "Soy un pájaro verde de Guatemala.",
+      riddle2: "Tengo una cola larguísima.",
     },
   },
   {
@@ -106,13 +125,15 @@ const ANIMALS = [
       fact: "En invierno, el oso duerme en su cueva.",
       ask: "¿Dónde están las garras?",
       mission: "Hazte una cueva con cobijas y duerme como oso. ¡Buenas noches, oso!",
+      riddle1: "Soy grande y peludo, y en invierno duermo en una cueva.",
+      riddle2: "Me encanta la miel.",
     },
   },
 ];
 
 // Short lines the app says between steps. These can be recorded too.
 const GENERAL = {
-  id: "general", name: "Frases de la app",
+  id: "general", name: "Frases de los juegos",
   lines: {
     great: "¡Muy bien!",
     sticker: "¡Ganaste una estampa!",
@@ -135,6 +156,9 @@ const GENERAL = {
     tileMemory: "Memoria",
     tileEco: "Eco",
     tileStory: "Cuentos",
+    tileRiddle: "Adivinanzas",
+    whoAmI: "¿Quién soy?",
+    countAsk: "¿Cuántos hay?",
   },
 };
 
@@ -150,6 +174,7 @@ const HELP = {
     who: "Escucha la voz. ¿Es papá, tu hermano o la compu? Toca quién habla.",
     story: "Elige un dibujo y dilo con tu voz. Al final, escuchen el cuento que hicieron.",
     home: "Toca un juego para jugar. Tus estampas están en el libro.",
+    riddle: "Escucha la adivinanza y toca el animal. Si no sabes, te doy otra pista.",
   },
 };
 const HELP_PICS = {
@@ -158,7 +183,14 @@ const HELP_PICS = {
   eco: ["🧔", "🎤", "🔊"],
   who: ["👂", "🧔 🧒 🤖", "👆"],
   story: ["👆", "🎤", "📖"],
-  home: ["👆", "🐶 🃏 🎤 📖", "📒"],
+  home: ["👆", "🐶 🃏 🎤 📖 🤔", "📒"],
+  riddle: ["👂", "🤔", "👆"],
+};
+
+// Numbers for the counting question in the harder riddles.
+const NUMBERS = {
+  id: "numeros", name: "Números", emoji: "🔢",
+  lines: { n1: "uno", n2: "dos", n3: "tres", n4: "cuatro", n5: "cinco", n6: "seis" },
 };
 
 // Cuentos con huecos: short stories with gaps, like mad libs.
@@ -172,11 +204,11 @@ const STORY_GAPS = {
   animal: { icon: "🐾", ask: "storyWho" }, // picks from the ten animals
   lugar: {
     icon: "🗺️", ask: "storyWhere",
-    pics: [["🏖️", "la playa"], ["🌳", "el bosque"], ["🌙", "la luna"], ["🏫", "la escuela"], ["🏠", "la casa"], ["🛝", "el parque"]],
+    pics: [["🏖️", "la playa", "playa"], ["🌳", "el bosque", "bosque"], ["🌙", "la luna", "luna"], ["🏫", "la escuela", "escuela"], ["🏠", "la casa", "casa"], ["🛝", "el parque", "parque"]],
   },
   comida: {
     icon: "🍽️", ask: "storyWhat",
-    pics: [["🍎", "una manzana"], ["🍌", "un plátano"], ["🍕", "una pizza"], ["🌮", "un taco"], ["🍦", "un helado"], ["🥑", "un aguacate"]],
+    pics: [["🍎", "una manzana", "manzana"], ["🍌", "un plátano", "platano"], ["🍕", "una pizza", "pizza"], ["🌮", "un taco", "taco"], ["🍦", "un helado", "helado"], ["🥑", "un aguacate", "aguacate"]],
   },
 };
 
@@ -194,6 +226,12 @@ const STORIES = [
       "y bailaron toda la noche! Colorín colorado, este cuento se ha acabado."],
   },
 ];
+
+// The words a gap can hold, so papá can record them too. They play when a
+// boy taps ▶ instead of saying the word himself.
+const STORY_WORDS = { id: "palabras", name: "Palabras de los cuentos", emoji: "🗺️", lines: {} };
+ANIMALS.forEach((a) => { STORY_WORDS.lines[a.id] = a.name; });
+["lugar", "comida"].forEach((kind) => STORY_GAPS[kind].pics.forEach(([, word, key]) => { STORY_WORDS.lines[key] = word; }));
 
 // Papá's lines become recordable in Grabar as "parte1", "parte2", ...
 STORIES.forEach((s) => {
@@ -230,6 +268,12 @@ const LINE_LABELS = {
   storySay: "Cuentos: te toca decirlo",
   storyListen: "Cuentos: al escuchar el cuento",
   home: "Inicio",
+  riddle: "Adivinanzas",
+  riddle1: "Adivinanza: pista 1",
+  riddle2: "Adivinanza: pista 2",
+  tileRiddle: "Inicio: Adivinanzas",
+  whoAmI: "Adivinanzas: ¿quién soy?",
+  countAsk: "Adivinanzas: ¿cuántos hay?",
   tileAnimals: "Inicio: Animales",
   tileMemory: "Inicio: Memoria",
   tileEco: "Inicio: Eco",

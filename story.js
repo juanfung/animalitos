@@ -4,7 +4,8 @@
 //    "¿Qué comida?" and shows three pictures. A boy taps one, then taps the
 //    mic and says it. ▶ skips the mic (the phone's voice says the word).
 //    With turn avatars set in Ajustes, the turn passes after each gap.
-// 2. Hear the story: papá's lines with the boys' voices in the gaps.
+// 2. Hear the story: papá's lines with the boys' voices in the gaps
+//    (papá's recording of the word, or the phone's voice, for a skipped gap).
 //    🔁 plays it again. Finishing a story earns a sticker.
 //
 // The boys' story clips live only in memory, so they're gone when the
@@ -18,7 +19,8 @@ let storyPlays = 0; // bumps on every playback, so an old one stops
 const isGap = (part) => !!STORY_GAPS[part];
 const storyGone = (game) => story !== game;
 
-// Pictures to choose from: { key, word, html, color }
+// Pictures to choose from: { key, word, html, color }. key is the word's
+// line in STORY_WORDS, so papá's recording of it plays if there is one.
 function storyChoices(kind) {
   if (kind === "animal") {
     const open = shuffle(ANIMALS.filter((a) => isUnlocked(a.id)));
@@ -27,7 +29,7 @@ function storyChoices(kind) {
       .map((a) => ({ key: a.id, word: a.name, html: animalSvg(a.id, false), color: a.color }));
   }
   return shuffle(STORY_GAPS[kind].pics).slice(0, STORY_PICKS)
-    .map(([emoji, word]) => ({ key: emoji, word, html: emoji, color: "" }));
+    .map(([emoji, word, key]) => ({ key, word, html: emoji, color: "" }));
 }
 
 function pickHtml(pick) {
@@ -183,8 +185,9 @@ async function playStory() {
       const g = game.gaps[gi];
       const pic = strip.children[gi++];
       pic.classList.remove("pop"); void pic.offsetWidth; pic.classList.add("pop");
-      talking(g.clip ? g.kid : ROBOT);
-      if (g.clip) await speaker.playBlob(g.clip); else await speaker.tts(g.pick.word);
+      talking(g.clip ? g.kid : PAPA);
+      if (g.clip) await speaker.playBlob(g.clip);
+      else if (!(await speaker.say(STORY_WORDS.id, g.pick.key, g.pick.word))) return;
     } else {
       talking(PAPA);
       n++;
