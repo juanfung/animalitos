@@ -191,3 +191,4 @@ body.show-words .words { display: block; }
 .who-q .face { width: 72px; height: 72px; }
 .help-pic .face { width: 60px; height: 60px; }
 .eco-mic.small { width: 92px; height: 92px; font-size: 44px; animation: none; }
+.eco-animal.tap-me { animation: pulse 1.4s infinite; cursor: pointer; }

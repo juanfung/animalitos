@@ -121,6 +121,7 @@ function setEcoButtons(mode) {
   $("btn-eco-mic").classList.toggle("recording", mode === "recording");
   $("btn-eco-mic").textContent = mode === "recording" ? "■" : "🎤";
   $("eco-after").classList.toggle("hidden", mode !== "after");
+  $("eco-animal").classList.toggle("tap-me", mode === "after"); // tap it to hear both voices
 }
 
 // Shows who is talking: papá's drawn face, or an emoji for anyone else.
@@ -141,6 +142,7 @@ async function ecoListen(again) {
   const art = $("eco-animal");
   art.innerHTML = animalSvg(a.id, false);
   art.style.background = a.color;
+  eco.clip = null;
   $("eco-score").textContent = "⭐".repeat(eco.i) + "☆".repeat(eco.animals.length - eco.i);
   $("eco-words").textContent = a.lines[line];
   renderTurnBadge("eco-turn");
@@ -191,6 +193,7 @@ async function onEcoMic() {
 // The echo: their own voice, right away.
 async function ecoPlayBack(blob) {
   const game = eco;
+  eco.clip = blob;
   setEcoButtons("wait");
   showSpeaker(kidEmoji(kidSlot()));
   await speaker.playBlob(blob);
@@ -199,6 +202,20 @@ async function ecoPlayBack(blob) {
   burstAt($("eco-animal"), ["🎤", "✨", "💚"]);
   if (navigator.vibrate) navigator.vibrate(30);
   setEcoButtons("after");
+}
+
+// Tapping the animal after a recording: papá's line, then the child's, back to back.
+async function ecoPlayBoth() {
+  if (!eco || eco.mode !== "eco" || !eco.clip || eco.rec) return;
+  const game = eco;
+  const a = ecoAnimal();
+  const line = ECO_LEVELS[eco.level].line;
+  showSpeaker(PAPA);
+  const ok = await speaker.sayAll([[a.id, line, a.lines[line]]]);
+  if (!ok || ecoGone(game)) return;
+  showSpeaker(kidEmoji(kidSlot()));
+  await speaker.playBlob(game.clip);
+  if (!ecoGone(game)) showSpeaker("");
 }
 
 async function ecoNext() {
@@ -330,6 +347,7 @@ $("btn-eco-easy").onclick = () => startEco("easy");
 $("btn-eco-hard").onclick = () => startEco("hard");
 $("btn-eco-who").onclick = startWho;
 $("btn-eco-mic").onclick = onEcoMic;
+$("eco-animal").onclick = ecoPlayBoth;
 $("btn-eco-retry").onclick = () => { if (eco && eco.mode === "eco") ecoListen(true); };
 $("btn-eco-next").onclick = ecoNext;
 $("btn-who-replay").onclick = whoPlay;
