@@ -168,18 +168,19 @@ body.show-words .words { display: block; }
 .help-text p { font-size: 15px; line-height: 1.45; margin: 4px 0; }
 
 /* Cuentos (story.js) */
-.story-pic { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 60px; padding: 10%; }
+/* Padding in px: a % padding is taken from the parent's width, which shrank the small pictures. */
+.story-pic { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 60px; padding: 10px; }
 .story-choice { padding: 0; overflow: hidden; }
 .story-picked { width: min(52vw, 32vh); aspect-ratio: 1; margin: 6px 0; }
 .story-picked .story-pic { font-size: min(26vw, 16vh); box-shadow: 0 6px 0 rgba(0,0,0,.12); background: #fff; }
 .story-strip { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; position: relative; }
-.story-strip .story-pic { width: 84px; height: 84px; font-size: 44px; background: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.12); }
+.story-strip .story-pic { width: 100px; height: 100px; font-size: 54px; padding: 8px; background: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.12); }
 .story-strip .pop { animation: pop .45s; }
 
 /* Adivinanzas (riddle.js) */
 .riddle-choices.counting { flex-direction: column; align-items: center; }
-.riddle-herd { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 320px; }
-.riddle-herd .story-pic { width: 76px; height: 76px; }
+.riddle-herd { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 340px; margin-bottom: 12px; }
+.riddle-herd .story-pic { width: 100px; height: 100px; padding: 6px; }
 .riddle-num { font-size: 52px; font-weight: 800; color: #2f6e52; }
 .chip-title { width: 100%; margin: 6px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #777; }
 
@@ -189,3 +190,4 @@ body.show-words .words { display: block; }
 .who-btn .face { width: 86%; height: 86%; }
 .who-q .face { width: 72px; height: 72px; }
 .help-pic .face { width: 60px; height: 60px; }
+.eco-mic.small { width: 92px; height: 92px; font-size: 44px; animation: none; }

@@ -79,6 +79,7 @@ async function onHelpButton(screenId) {
   if (screenId === "eco" && eco && eco.mode === "who" && eco.current) whoPlay();
   const gap = story && story.gaps[story.i];
   if (screenId === "story" && gap && !gap.pick) askGap();
+  else if (screenId === "story" && gap && !gap.clip) setStoryButtons("say");
   if (screenId === "riddle" && riddle && riddle.phase !== "wait" && riddle.i < RIDDLES_PER_GAME) riddleReplay();
 }
 

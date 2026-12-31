@@ -1,4 +1,5 @@
-// Eco: the boys hear papá's line, record it back, then hear both.
+// Eco: the boys hear papá's line, say it back, and hear themselves right away.
+// The mic turns on by itself after papá and stops when they stop talking.
 //
 //   easy: the animal's name line ("¡Es un perro!"), for the 4-year-old
 //   hard: the sound line ("El perro hace guau, guau."), for the 6-year-old
@@ -27,8 +28,33 @@ const kidEmoji = (slot) => (slot === "x" ? "🧒" : settings.kids[slot] || "🧒
 
 // ---------- Recording a short clip ----------
 
-// Starts the microphone. Returns { stop, done } where done resolves to the
-// recorded Blob (or null). It also stops by itself after maxMs.
+// Watches the mic level. Calls onQuiet about a second after the child stops
+// talking, or after 5 seconds if nobody talks at all. Returns
+// { heard, close }, where heard() says whether anyone spoke.
+// Phones without the Web Audio API just rely on the time limit.
+function listenForQuiet(stream, onQuiet) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return { heard: () => true, close: () => {} };
+  const ctx = new Ctx();
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 1024;
+  ctx.createMediaStreamSource(stream).connect(analyser);
+  const data = new Float32Array(analyser.fftSize);
+  const start = Date.now();
+  let spoke = false, lastLoud = 0;
+  const timer = setInterval(() => {
+    analyser.getFloatTimeDomainData(data);
+    const rms = Math.sqrt(data.reduce((sum, x) => sum + x * x, 0) / data.length);
+    const now = Date.now();
+    if (rms > 0.02) { spoke = true; lastLoud = now; }
+    if ((spoke && now - lastLoud > 1000) || (!spoke && now - start > 5000)) onQuiet();
+  }, 100);
+  return { heard: () => spoke, close: () => { clearInterval(timer); ctx.close(); } };
+}
+
+// Starts the microphone. Returns { stop, done } where done resolves to
+// { blob, heard }: the recording (or null), and whether anyone spoke.
+// It stops by itself when they go quiet, or after maxMs.
 async function startClip(maxMs) {
   if (!navigator.mediaDevices || !window.MediaRecorder) return null;
   let stream;
@@ -41,16 +67,21 @@ async function startClip(maxMs) {
   const mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
   const chunks = [];
   mr.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const stop = () => mr.state === "recording" && mr.stop();
+  const level = listenForQuiet(stream, stop);
+  let tapped = false; // a child who taps ■ said something, even if softly
   const done = new Promise((resolve) => {
     mr.onstop = () => {
       clearTimeout(timer);
+      level.close();
       stream.getTracks().forEach((t) => t.stop());
-      resolve(chunks.length ? new Blob(chunks, { type: mr.mimeType || mime || "audio/webm" }) : null);
+      const blob = chunks.length ? new Blob(chunks, { type: mr.mimeType || mime || "audio/webm" }) : null;
+      resolve({ blob, heard: (level.heard() || tapped) && !!blob && blob.size >= 1000 });
     };
   });
-  const timer = setTimeout(() => mr.state === "recording" && mr.stop(), maxMs);
+  const timer = setTimeout(stop, maxMs);
   mr.start();
-  return { stop: () => mr.state === "recording" && mr.stop(), done };
+  return { stop: () => { tapped = true; stop(); }, done };
 }
 
 // ---------- Menu ----------
@@ -119,11 +150,10 @@ async function ecoListen(again) {
   if (!again && eco.i === 0) lines.push(["general", "ecoIntro", GENERAL.lines.ecoIntro]);
   else if (!again && kidsOn()) lines.push(["general", "turn", GENERAL.lines.turn]);
   showSpeaker(PAPA);
-  const ok = await speaker.sayAll([...lines, [a.id, line, a.lines[line]]]);
+  const ok = await speaker.sayAll([...lines, [a.id, line, a.lines[line]], ["general", "ecoYou", GENERAL.lines.ecoYou]]);
   showSpeaker("");
   if (!ok || ecoGone(game)) return;
-  setEcoButtons("mic");
-  await speaker.sayAll([["general", "ecoYou", GENERAL.lines.ecoYou]]);
+  onEcoMic(); // the mic turns on by itself
 }
 
 async function onEcoMic() {
@@ -134,34 +164,34 @@ async function onEcoMic() {
   const rec = await startClip(ECO_LEVELS[eco.level].maxMs);
   if (ecoGone(game)) { if (rec) rec.stop(); return; }
   if (!rec) {
+    setEcoButtons("mic");
     alert("No pude usar el micrófono. Revisa el permiso del micrófono para esta página.");
     return;
   }
   eco.rec = rec;
   setEcoButtons("recording");
   showSpeaker(kidEmoji(kidSlot()));
-  const blob = await rec.done;
+  const { blob, heard } = await rec.done;
   if (ecoGone(game)) return;
   eco.rec = null;
   showSpeaker("");
-  if (!blob || blob.size < 1000) { setEcoButtons("mic"); return; } // too short, try again
+  if (!heard) { // nobody spoke: ask again, and the 🎤 tries again
+    setEcoButtons("mic");
+    speaker.sayAll([["general", "noHear", GENERAL.lines.noHear]]);
+    return;
+  }
   const a = ecoAnimal();
   const line = ECO_LEVELS[eco.level].line;
   await clips.put(ecoKey(kidSlot(), a.id, line), blob);
   logEvent("eco_record", a.id);
   saveProgress();
-  ecoPlayBoth(blob);
+  ecoPlayBack(blob);
 }
 
-// Papá's line, then the child's, with whoever is talking shown on screen.
-async function ecoPlayBoth(blob) {
+// The echo: their own voice, right away.
+async function ecoPlayBack(blob) {
   const game = eco;
-  const a = ecoAnimal();
-  const line = ECO_LEVELS[eco.level].line;
   setEcoButtons("wait");
-  showSpeaker(PAPA);
-  const ok = await speaker.sayAll([[a.id, line, a.lines[line]]]);
-  if (!ok || ecoGone(game)) return;
   showSpeaker(kidEmoji(kidSlot()));
   await speaker.playBlob(blob);
   if (ecoGone(game)) return;

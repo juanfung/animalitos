@@ -1,8 +1,10 @@
 // Cuentos con huecos: a mad-libs game.
 //
 // 1. Fill the gaps: for each gap the app asks "¿Quién?", "¿Dónde?" or
-//    "¿Qué comida?" and shows three pictures. A boy taps one, then taps the
-//    mic and says it. ▶ skips the mic (the phone's voice says the word).
+//    "¿Qué comida?" and shows three pictures. A boy taps one, the mic turns
+//    on by itself and he says it, then hears it back. 🔁 says it again,
+//    ▶ moves on. If nobody spoke, the app asks again and 🎤 tries again;
+//    ▶ skips (papá's recording of the word, or the phone, says it).
 //    With turn avatars set in Ajustes, the turn passes after each gap.
 // 2. Hear the story: papá's lines with the boys' voices in the gaps
 //    (papá's recording of the word, or the phone's voice, for a skipped gap).
@@ -78,13 +80,15 @@ function renderStoryDots() {
 }
 
 function setStoryButtons(mode) {
-  // mode: "choose" (pictures), "say" (mic + skip), "recording", "wait"
+  // mode: "choose" (pictures), "say" (mic + skip), "recording",
+  // "after" (say it again + next), "wait"
   $("story-choices").classList.toggle("hidden", mode !== "choose");
   $("story-picked").classList.toggle("hidden", mode === "choose");
-  $("btn-story-mic").classList.toggle("hidden", mode !== "say" && mode !== "recording");
+  $("btn-story-mic").classList.toggle("hidden", !["say", "recording", "after"].includes(mode));
   $("btn-story-mic").classList.toggle("recording", mode === "recording");
-  $("btn-story-mic").textContent = mode === "recording" ? "■" : "🎤";
-  $("btn-story-skip").classList.toggle("hidden", mode !== "say");
+  $("btn-story-mic").classList.toggle("small", mode === "after");
+  $("btn-story-mic").textContent = mode === "recording" ? "■" : mode === "after" ? "🔁" : "🎤";
+  $("btn-story-skip").classList.toggle("hidden", mode !== "say" && mode !== "after");
 }
 
 function askGap() {
@@ -112,14 +116,17 @@ function askGap() {
   speaker.sayAll(lines);
 }
 
-function onStoryPick(pick) {
+async function onStoryPick(pick) {
   if (!story || story.rec) return;
+  const game = story;
   story.gaps[story.i].pick = pick;
   const shown = $("story-picked");
   shown.innerHTML = "";
   shown.append(pickHtml(pick));
-  setStoryButtons("say");
-  speaker.sayAll([["general", "storySay", GENERAL.lines.storySay]]);
+  setStoryButtons("wait");
+  const ok = await speaker.sayAll([["general", "storySay", GENERAL.lines.storySay]]);
+  if (!ok || storyGone(game)) return;
+  onStoryMic(); // the mic turns on by itself
 }
 
 async function onStoryMic() {
@@ -128,22 +135,26 @@ async function onStoryMic() {
   const game = story;
   const gap = story.gaps[story.i];
   speaker.stop();
-  const rec = await startClip(4000);
+  const rec = await startClip(5000);
   if (storyGone(game)) { if (rec) rec.stop(); return; }
-  if (!rec) { storyNext(); return; } // no microphone: the phone says the word instead
+  if (!rec) { storyNext(); return; } // no microphone: the word is said for them
   story.rec = rec;
   setStoryButtons("recording");
-  const blob = await rec.done;
+  const { blob, heard } = await rec.done;
   if (storyGone(game)) return;
   story.rec = null;
-  if (!blob || blob.size < 1000) { setStoryButtons("say"); return; } // too short, try again
+  if (!heard) { // nobody spoke: ask again; 🎤 tries again, ▶ skips
+    setStoryButtons("say");
+    speaker.sayAll([["general", "noHear", GENERAL.lines.noHear]]);
+    return;
+  }
   gap.clip = blob;
   gap.kid = kidEmoji(kidSlot());
   setStoryButtons("wait");
   await speaker.playBlob(blob);
   if (storyGone(game)) return;
   burstAt($("story-picked"), ["🎤", "✨", "💚"]);
-  storyNext();
+  setStoryButtons("after"); // 🔁 to say it again, ▶ to go on
 }
 
 function storyNext() {
