@@ -285,12 +285,13 @@ function renderBook() {
   ANIMALS.forEach((a) => {
     const n = progress.stickers[a.id] || 0;
     const open = isUnlocked(a.id);
-    const s = el("div", "slot " + (n ? "got" : open ? "empty" : "locked"), n ? "" : open ? "" : "🔒");
+    const s = el("div", "slot " + (n ? "got" : open ? "empty" : "locked"));
+    s.innerHTML = animalSvg(a.id, false); // a dark shadow until they earn the sticker
     if (n) {
-      s.innerHTML = animalSvg(a.id, false);
       s.style.background = a.color;
       if (n > 1) s.append(el("span", "n", "×" + n));
     }
+    if (!open) s.append(el("span", "lock", "🔒"));
     const stars = progress.stars.filter((x) => x.animal === a.id).length;
     if (stars) s.append(el("span", "st", "🌟".repeat(Math.min(stars, 5))));
     if (n) s.onclick = () => speaker.sayAll([[a.id, "name", a.lines.name]]);

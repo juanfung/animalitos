@@ -71,8 +71,8 @@ body.show-words .words { display: block; }
 .book-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; padding: 6px 14px 24px; align-content: start; }
 .slot { border-radius: 50%; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 36px; padding: 14%; border: 5px dashed #d8ccb2; background: #fff; position: relative; }
 .slot.got { border-style: solid; border-color: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.12); }
-.slot.empty { font-size: 0; }
-.slot.locked { font-size: 36px; opacity: .5; }
+.slot.empty .art, .slot.locked .art { filter: brightness(0); opacity: .18; } /* shadow of a sticker not earned yet */
+.slot .lock { position: absolute; font-size: 30px; }
 .slot .n { position: absolute; right: 4px; bottom: 2px; background: #2f9e6e; color: #fff; font-size: 18px; font-weight: 700; border-radius: 999px; padding: 2px 9px; }
 .slot .st { position: absolute; left: 0; right: 0; bottom: -6px; font-size: 16px; text-align: center; }
 @media (min-width: 700px) { .book-grid { grid-template-columns: repeat(4, 1fr); } }
