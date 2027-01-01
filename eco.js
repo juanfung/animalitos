@@ -21,7 +21,7 @@ const PAPA = "🧔";
 const ROBOT = "🤖";
 let eco = null;
 
-const kidSlot = () => (kidsOn() ? String(progress.turn) : "x");
+const kidSlot = () => (kidsSet() ? String(progress.turn) : "x");
 const ecoKey = (slot, animalId, line) => `eco:${slot}:${animalId}:${line}`;
 const isEcoKey = (k) => /^eco:[01x]:[a-z]+:(name|sound)$/.test(k);
 const kidEmoji = (slot) => (slot === "x" ? "🧒" : settings.kids[slot] || "🧒");

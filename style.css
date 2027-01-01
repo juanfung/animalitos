@@ -79,7 +79,7 @@ body.show-words .words { display: block; }
 
 /* Memoria */
 .mem-score { font-size: 24px; letter-spacing: 2px; }
-.mem-body { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 14px; overflow-y: auto; }
+.mem-body { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; justify-content: safe center; padding: 0 14px; overflow-y: auto; }
 .mem-levels { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
 .level-btn { border: 0; background: #fff; border-radius: 28px; width: min(40vw, 200px); aspect-ratio: 1; padding: 14px; display: flex; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 5px 0 #e6d9bf; }
 .level-btn:active { transform: translateY(2px); }
@@ -181,6 +181,7 @@ body.show-words .words { display: block; }
 .riddle-choices.counting { flex-direction: column; align-items: center; }
 .riddle-herd { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 340px; margin-bottom: 12px; }
 .riddle-herd .story-pic { width: 100px; height: 100px; padding: 6px; }
+.riddle-herd.big .story-pic { width: 84px; height: 84px; } /* 5 or 6 animals */
 .riddle-num { font-size: 52px; font-weight: 800; color: #2f6e52; }
 .chip-title { width: 100%; margin: 6px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #777; }
 
@@ -193,3 +194,6 @@ body.show-words .words { display: block; }
 .eco-mic.small { width: 92px; height: 92px; font-size: 44px; animation: none; }
 .eco-animal.tap-me { animation: pulse 1.4s infinite; cursor: pointer; }
 .face-emoji { display: inline-block; vertical-align: middle; line-height: 1; }
+.who-plays { display: flex; gap: 6px; background: #fff; border-radius: 999px; padding: 4px; box-shadow: 0 3px 0 #e6d9bf; }
+.who-plays-btn { border: 0; background: none; border-radius: 999px; font-size: 22px; padding: 4px 6px; opacity: .4; }
+.who-plays-btn.on { opacity: 1; background: #fde9b8; }

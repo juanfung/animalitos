@@ -61,10 +61,13 @@ const totalStickers = () => Object.values(progress.stickers).reduce((a, b) => a 
 const unlockedCount = () =>
   Math.min(ANIMALS.length, START_UNLOCKED + Math.floor(totalStickers() / STICKERS_PER_UNLOCK));
 const isUnlocked = (id) => ANIMALS.findIndex((a) => a.id === id) < unlockedCount();
-const kidsOn = () => settings.kids[0] && settings.kids[1];
+const kidsSet = () => !!(settings.kids[0] && settings.kids[1]);
+// Who plays today, picked on the home screen: both kids taking turns, or one alone.
+const soloKid = () => (kidsSet() && (settings.solo === "0" || settings.solo === "1") ? Number(settings.solo) : null);
+const kidsOn = () => kidsSet() && soloKid() === null; // two kids taking turns
 
 function logEvent(event, animal) {
-  const kid = kidsOn() ? settings.names[progress.turn] || settings.kids[progress.turn] : "";
+  const kid = kidsSet() ? settings.names[progress.turn] || settings.kids[progress.turn] : "";
   progress.log.push({ t: new Date().toISOString(), event, animal: animal || "", kid });
   if (progress.log.length > 5000) progress.log.splice(0, progress.log.length - 5000);
 }
@@ -208,12 +211,30 @@ function show(id) {
   speaker.stop();
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
   document.body.classList.toggle("show-words", !!settings.showWords);
+  if (id === "home") renderWhoPlays();
   if (id === "animals") renderAnimals();
   if (id === "book") renderBook();
   if (id === "memory") { showMemoryLevels(); firstHelp("memory"); }
   if (id === "eco") { showEcoMenu(); firstHelp("eco"); }
   if (id === "story") { showStoryMenu(); firstHelp("story"); }
   if (id === "riddle") { showRiddleMenu(); firstHelp("riddle"); }
+}
+
+// Home screen: tap one face to play alone, or both faces to take turns.
+function renderWhoPlays() {
+  const box = $("who-plays");
+  box.classList.toggle("hidden", !kidsSet());
+  if (!kidsSet()) return;
+  if (soloKid() !== null) progress.turn = soloKid();
+  box.innerHTML = "";
+  const pick = (solo) => { settings.solo = solo; saveSettings(); renderWhoPlays(); };
+  [["0", settings.kids[0]], ["1", settings.kids[1]], ["", settings.kids[0] + settings.kids[1]]].forEach(([solo, face]) => {
+    const b = el("button", "who-plays-btn", face);
+    b.classList.toggle("on", (settings.solo || "") === solo);
+    b.setAttribute("aria-label", solo === "" ? "Los dos" : settings.names[solo] || face);
+    b.onclick = () => pick(solo);
+    box.append(b);
+  });
 }
 
 function renderUnlockProgress(container) {
@@ -226,7 +247,7 @@ function renderUnlockProgress(container) {
 
 function renderTurnBadge(badgeId = "turn-badge") {
   const b = $(badgeId);
-  if (!kidsOn()) { b.classList.add("hidden"); return; }
+  if (!kidsSet()) { b.classList.add("hidden"); return; }
   b.classList.remove("hidden");
   b.innerHTML = "";
   b.append(settings.kids[progress.turn]);
@@ -352,7 +373,7 @@ async function runStep() {
   nextVisible(false);
   const btn = $("animal");
   btn.classList.remove("ask", "sticker", "hint");
-  $("step-icon").textContent = { meet: "", fact: "💡", ask: kidsOn() ? settings.kids[progress.turn] + " ❓" : "❓", sticker: "", mission: "🏃" }[name];
+  $("step-icon").textContent = { meet: "", fact: "💡", ask: kidsSet() ? settings.kids[progress.turn] + " ❓" : "❓", sticker: "", mission: "🏃" }[name];
   const lines = stepLines();
   $("words").textContent = lines.map((l) => l[2]).join(" ");
 
@@ -752,7 +773,7 @@ $("btn-export-clips").onclick = exportClips;
 $("input-import-clips").onchange = (e) => { const f = e.target.files[0]; if (f) importClips(f); e.target.value = ""; };
 $("set-words").onchange = (e) => { settings.showWords = e.target.checked; saveSettings(); };
 [0, 1].forEach((i) => {
-  $("set-kid" + i).onchange = (e) => { settings.kids[i] = e.target.value; saveSettings(); };
+  $("set-kid" + i).onchange = (e) => { settings.kids[i] = e.target.value; saveSettings(); renderWhoPlays(); };
   $("set-name" + i).oninput = (e) => { settings.names[i] = e.target.value.trim(); saveSettings(); };
 });
 $("set-voice").onchange = (e) => { settings.voiceURI = e.target.value; saveSettings(); };

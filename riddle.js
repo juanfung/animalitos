@@ -124,7 +124,7 @@ function askCount() {
   const box = $("riddle-choices");
   box.innerHTML = "";
   box.classList.add("counting");
-  const herd = el("div", "riddle-herd");
+  const herd = el("div", n > 4 ? "riddle-herd big" : "riddle-herd");
   for (let k = 0; k < n; k++) {
     const p = el("div", "story-pic");
     p.innerHTML = animalSvg(a.id, false);

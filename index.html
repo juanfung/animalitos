@@ -16,6 +16,7 @@
   <section id="home" class="screen active" aria-label="Inicio">
     <header class="bar">
       <button id="btn-book" class="icon-btn big" aria-label="Libro de estampas">📒</button>
+      <div id="who-plays" class="who-plays hidden" aria-label="¿Quién juega?"></div>
       <div class="row gap-s">
         <button id="btn-help-home" class="icon-btn big help-btn" aria-label="Cómo jugar">❓</button>
         <button id="btn-gear" class="icon-btn gear" aria-label="Papás (mantén presionado)">
@@ -232,7 +233,7 @@
         <label><input id="set-words" type="checkbox"> Mostrar las palabras en la pantalla</label>
       </div>
       <div class="setting">
-        <p class="label">Turnos (opcional): una carita o un dibujo para cada niño. La app los alterna.</p>
+        <p class="label">Turnos (opcional): una carita o un dibujo para cada niño. La app los alterna. En el inicio, toca una carita si juega uno solo, o las dos para turnarse.</p>
         <div class="row gap">
           <select id="set-kid0" aria-label="Niño 1"></select>
           <input id="set-name0" type="text" placeholder="Nombre 1" maxlength="20">
@@ -263,7 +264,7 @@
         <button id="btn-install" class="text-btn hidden">Instalar en este teléfono</button>
         <button id="btn-reset" class="text-btn danger">Borrar estampas y estrellas</button>
       </div>
-      <p class="hint small">Animalitos, prototipo 0.13</p>
+      <p class="hint small">Animalitos, prototipo 0.14</p>
     </div>
 
     <div id="tab-help" class="tab-body help-text">
