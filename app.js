@@ -580,7 +580,8 @@ function download(name, data, type) {
 async function exportClips() {
   const keys = [...(await clips.keys())];
   if (!keys.length) { alert("Todavía no hay grabaciones."); return; }
-  const out = { app: "animalitos", version: 1, made: new Date().toISOString(), clips: {} };
+  const { kids, names, parentFace } = settings; // faces and names go along too
+  const out = { app: "animalitos", version: 1, made: new Date().toISOString(), settings: { kids, names, parentFace }, clips: {} };
   for (const k of keys) {
     const b = await clips.get(k);
     if (b) out.clips[k] = { type: b.type, data: await blobToB64(b) };
@@ -600,6 +601,13 @@ async function importClips(file) {
       await clips.put(k, new Blob([bytes], { type: String(v.type || "audio/webm") }));
       n++;
     }
+    const s = data.settings || {}; // copies made before 0.13 have no settings
+    [0, 1].forEach((i) => {
+      if (s.kids && KID_AVATARS.includes(s.kids[i])) settings.kids[i] = s.kids[i];
+      if (s.names && typeof s.names[i] === "string") settings.names[i] = s.names[i].slice(0, 20);
+    });
+    if (PARENT_FACES.includes(s.parentFace)) settings.parentFace = s.parentFace;
+    saveSettings(); renderSettings();
     alert(`Listo: ${n} grabaciones cargadas.`);
     renderRec();
   } catch (e) {
