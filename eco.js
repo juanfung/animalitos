@@ -124,9 +124,9 @@ function setEcoButtons(mode) {
   $("eco-animal").classList.toggle("tap-me", mode === "after"); // tap it to hear both voices
 }
 
-// Shows who is talking: papá's drawn face, or an emoji for anyone else.
+// Shows who is talking: the grown-up's face (Ajustes), or an emoji for anyone else.
 function setFace(elm, who) {
-  if (who === PAPA) elm.innerHTML = papaSvg();
+  if (who === PAPA) elm.innerHTML = parentFace();
   else elm.textContent = who || "";
 }
 
@@ -341,7 +341,7 @@ async function whoAnswer(who, btn) {
 
 $("btn-eco-easy").innerHTML = '<span class="mic">🎤</span>' + animalSvg("perro", false);
 $("btn-eco-hard").innerHTML = '<span class="mic">🎤</span>' + animalSvg("perro", false) + '<span class="aa">Aa</span>';
-$("btn-eco-who").innerHTML = `<span class="who-q">${papaSvg()}❓</span>`;
+$("btn-eco-who").innerHTML = `<span class="who-q">${parentFace()}❓</span>`;
 
 $("btn-eco-easy").onclick = () => startEco("easy");
 $("btn-eco-hard").onclick = () => startEco("hard");

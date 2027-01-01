@@ -30,6 +30,7 @@ function saveJSON(key, value) {
 }
 
 let progress = loadJSON("progress", { stickers: {}, stars: [], log: [], turn: 0, seen: [] });
+const firstRun = (() => { try { return localStorage.getItem("settings") === null; } catch (e) { return true; } })();
 let settings = loadJSON("settings", { showWords: false, kids: ["", ""], names: ["", ""], voiceURI: "", rate: 0.9 });
 const saveProgress = () => saveJSON("progress", progress);
 
@@ -46,6 +47,15 @@ Object.entries(SWAPPED).forEach(([from, to]) => {
 });
 saveProgress();
 const saveSettings = () => saveJSON("settings", settings);
+
+// The grown-up's face in Eco, Cuentos and the help: the drawn papá face or a plain emoji.
+// A new phone starts with a plain face; a phone that already had the app keeps the drawing.
+const PARENT_FACES = ["🧑", "🧑🏻", "🧑🏽", "🧔", "🧔🏻", "🧔🏽", "👨", "👨🏻", "👨🏽", "👩", "👩🏻", "👩🏽", "dibujo"];
+if (!PARENT_FACES.includes(settings.parentFace)) {
+  settings.parentFace = firstRun ? "🧑" : "dibujo";
+  saveSettings();
+}
+const parentFace = () => (settings.parentFace === "dibujo" ? papaSvg() : `<span class="face-emoji">${settings.parentFace}</span>`);
 
 const totalStickers = () => Object.values(progress.stickers).reduce((a, b) => a + b, 0);
 const unlockedCount = () =>
@@ -668,6 +678,9 @@ function renderSettings() {
     KID_AVATARS.forEach((a) => s.append(new Option(a || "(ninguno)", a, false, settings.kids[i] === a)));
     $("set-name" + i).value = settings.names[i] || "";
   });
+  const pf = $("set-parent");
+  pf.innerHTML = "";
+  PARENT_FACES.forEach((f) => pf.append(new Option(f === "dibujo" ? "dibujo con lentes" : f, f, false, settings.parentFace === f)));
   $("set-rate").value = settings.rate;
   fillVoiceList();
   $("usage-summary").textContent = usageSummary();
@@ -735,6 +748,7 @@ $("set-words").onchange = (e) => { settings.showWords = e.target.checked; saveSe
   $("set-name" + i).oninput = (e) => { settings.names[i] = e.target.value.trim(); saveSettings(); };
 });
 $("set-voice").onchange = (e) => { settings.voiceURI = e.target.value; saveSettings(); };
+$("set-parent").onchange = (e) => { settings.parentFace = e.target.value; saveSettings(); $("btn-eco-who").innerHTML = `<span class="who-q">${parentFace()}❓</span>`; };
 $("set-rate").oninput = (e) => { settings.rate = Number(e.target.value); saveSettings(); };
 $("btn-test-voice").onclick = () => { speaker.stop(); speaker.sayAll([["test", "x", "¡Hola! Es un perro. El perro hace guau, guau."]]); };
 $("btn-export-log").onclick = exportLog;

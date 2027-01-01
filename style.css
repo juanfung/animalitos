@@ -192,3 +192,4 @@ body.show-words .words { display: block; }
 .help-pic .face { width: 60px; height: 60px; }
 .eco-mic.small { width: 92px; height: 92px; font-size: 44px; animation: none; }
 .eco-animal.tap-me { animation: pulse 1.4s infinite; cursor: pointer; }
+.face-emoji { display: inline-block; vertical-align: middle; line-height: 1; }
