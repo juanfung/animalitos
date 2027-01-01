@@ -11,7 +11,7 @@ const el = (tag, cls, text) => {
   return e;
 };
 const byId = Object.fromEntries(ANIMALS.map((a) => [a.id, a]));
-const KID_AVATARS = ["", "🦖", "🚀", "🦈", "⚽", "🐉", "🚒", "🌟", "🐙"];
+const KID_AVATARS = ["", "👦", "👦🏻", "👦🏽", "🧒", "🧒🏻", "🧒🏽", "🦖", "🚀", "🦈", "⚽", "🐉", "🚒", "🌟", "🐙"];
 
 // ---------- Saved state ----------
 
